@@ -1,0 +1,22 @@
+:root {
+  /* Background */
+  --color-background: #080e19;
+  --color-background-gradient-start: #6e8aa7;
+  --color-background-gradient-end: #080e17;
+
+  /* Brand */
+  --color-primary: #7c67cc;
+  --color-accent: #399bf4;
+
+  /* Text */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #77777d;
+
+  /* Components */
+  --color-panel: #000000;
+  --color-button-primary: #ffffff;
+
+  /* Typography */
+  --font-sans: "Deylo Sans", sans-serif;
+  --font-serif: "Deylo Serif", serif;
+}
