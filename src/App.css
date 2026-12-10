@@ -28,7 +28,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: var(--tg-viewport-stable-height, 100svh);
+  min-height: max(100svh, var(--tg-viewport-stable-height, 100svh));
   overflow: hidden;
   isolation: isolate;
   color: #fff;
