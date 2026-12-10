@@ -4,20 +4,8 @@ import './index.css'
 import App from './App.tsx'
 
 const telegram = window.Telegram?.WebApp
-
-telegram?.ready?.()
-telegram?.expand?.()
-
-function syncStableViewportHeight() {
-  const height = telegram?.viewportStableHeight
-
-  if (height) {
-    document.documentElement.style.setProperty('--tg-viewport-stable-height', `${height}px`)
-  }
-}
-
-syncStableViewportHeight()
-telegram?.onEvent?.('viewportChanged', syncStableViewportHeight)
+telegram?.ready()
+telegram?.expand()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
