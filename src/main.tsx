@@ -5,8 +5,8 @@ import App from './App.tsx'
 
 const telegram = window.Telegram?.WebApp
 
-telegram?.ready()
-telegram?.expand()
+telegram?.ready?.()
+telegram?.expand?.()
 
 function syncStableViewportHeight() {
   const height = telegram?.viewportStableHeight
