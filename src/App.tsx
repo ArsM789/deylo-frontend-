@@ -1,5 +1,6 @@
 import './App.css'
 import { triggerLightImpact } from './shared/telegram/haptics'
+import logo from './assets/images/deylo-logo.png'
 
 function App() {
   return (
@@ -16,7 +17,7 @@ function App() {
           <div className="brand-mark-wrap" aria-hidden="true">
             <img
                 className="brand-mark"
-                src="/src/assets/images/deylo-logo.png"
+                src={logo}
                 alt="Deylo"
             />
           </div>
