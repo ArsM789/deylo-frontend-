@@ -14,7 +14,11 @@ function App() {
         <div className="welcome-hero__content">
           {/* Replace this visual slot with the Deylo logo asset when it is added. */}
           <div className="brand-mark-wrap" aria-hidden="true">
-            <div className="brand-mark" />
+            <img
+                className="brand-mark"
+                src="/src/assets/images/deylo-logo.png"
+                alt="Deylo"
+            />
           </div>
           <h1 className="brand-title" id="brand-title">Deylo</h1>
           <p className="brand-tagline">
