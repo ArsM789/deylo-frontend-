@@ -3,6 +3,8 @@ type HapticStyle = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'
 type TelegramWebApp = {
   ready?: () => void
   expand?: () => void
+  viewportStableHeight?: number
+  onEvent?: (eventType: 'viewportChanged', eventHandler: () => void) => void
   HapticFeedback?: {
     impactOccurred?: (style: HapticStyle) => void
   }
