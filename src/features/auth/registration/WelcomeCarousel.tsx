@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getNextSlideIndex, getPreviousSlideIndex } from './carousel-model'
 import { welcomeSlides } from './welcome-slides'
 import './WelcomeCarousel.css'
@@ -11,6 +11,7 @@ function prefersReducedMotion(): boolean {
 
 export function WelcomeCarousel() {
   const [activeIndex, setActiveIndex] = useState(0)
+  const touchStartX = useRef<number | null>(null)
   const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion())
   const [isHovered, setIsHovered] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
@@ -77,6 +78,17 @@ export function WelcomeCarousel() {
         aria-roledescription="слайд"
         aria-label={`${activeIndex + 1} из ${welcomeSlides.length}`}
         aria-live={canRotate ? 'off' : 'polite'}
+        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0]?.clientX ?? null }}
+        onTouchEnd={(event) => {
+          const startX = touchStartX.current
+          const endX = event.changedTouches[0]?.clientX
+          touchStartX.current = null
+          if (startX === null || endX === undefined || Math.abs(endX - startX) < 48) return
+          setIsPlaying(false)
+          setActiveIndex((current) => endX < startX
+            ? getNextSlideIndex(current, welcomeSlides.length)
+            : getPreviousSlideIndex(current, welcomeSlides.length))
+        }}
       >
         <div className="welcome-carousel__image-wrap">
           <img className="welcome-carousel__image" src={slide.image} alt={slide.imageAlt} />
