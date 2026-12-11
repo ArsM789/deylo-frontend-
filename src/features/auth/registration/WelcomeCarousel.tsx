@@ -59,7 +59,7 @@ export function WelcomeCarousel() {
   return (
     <section
       className="welcome-carousel"
-      aria-label="Возможности Deylo"
+      aria-labelledby="brand-title"
       aria-roledescription="карусель"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -81,6 +81,7 @@ export function WelcomeCarousel() {
         <div className="welcome-carousel__image-wrap">
           <img className="welcome-carousel__image" src={slide.image} alt={slide.imageAlt} />
         </div>
+        <h1 className="brand-title" id="brand-title">Deylo</h1>
         <p className="brand-tagline">{slide.text}</p>
       </div>
 
@@ -108,7 +109,10 @@ export function WelcomeCarousel() {
           type="button"
           data-carousel-toggle
           aria-label={isPlaying ? 'Остановить автоматическую смену слайдов' : 'Включить автоматическую смену слайдов'}
-          onClick={() => setIsPlaying((playing) => !playing)}
+          disabled={prefersReducedMotion()}
+          onClick={() => {
+            if (!prefersReducedMotion()) setIsPlaying((playing) => !playing)
+          }}
         >
           <span aria-hidden="true">{isPlaying ? 'Ⅱ' : '▶'}</span>
         </button>
