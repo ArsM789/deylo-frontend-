@@ -1,32 +1,37 @@
 .welcome-carousel {
-  /*position: relative;*/
+  position: relative;
   display: flex;
   width: 100%;
-  flex-direction: column;
+  height: 100%;
+  min-height: 0;
   flex: 1 1 auto;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding-bottom: 28px;
-  opacity: 1;
+  justify-content: center;
+  padding: 0 0 24px;
+  touch-action: pan-y;
 }
-
 
 .welcome-carousel__slide {
   display: flex;
   width: 100%;
+  max-width: 520px;
+  min-height: 0;
   flex-direction: column;
   align-items: center;
-  animation: welcome-slide-enter 1050ms cubic-bezier(.16, 1, .3, 1) both;
+  justify-content: center;
   transform-origin: 50% 45%;
+  animation: welcome-slide-enter 760ms cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .welcome-carousel__image-wrap {
   display: grid;
-  width: clamp(114px, 25vw, 144px);
+  width: clamp(88px, 19svh, 144px);
   aspect-ratio: 1;
+  flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  border-radius: 30px;
+  border-radius: 28px;
 }
 
 .welcome-carousel__image {
@@ -36,23 +41,34 @@
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-  animation: welcome-image-enter 1200ms cubic-bezier(.16, 1, .3, 1) both;
+  animation: welcome-image-enter 900ms cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .welcome-carousel .brand-title {
-  margin-top: 25px;
-  animation: welcome-copy-enter 950ms cubic-bezier(.16, 1, .3, 1) 90ms both;
+  margin: clamp(12px, 2.2svh, 22px) 0 0;
+  animation: welcome-copy-enter 680ms cubic-bezier(.2, .8, .2, 1) 70ms both;
 }
 
 .welcome-carousel .brand-tagline {
   display: block;
-  max-width: 470px;
-  min-height: 2.56em;
-  margin: 22px 0 0;
-  font-size: clamp(20px, 4.7vw, 29px);
-  line-height: 1.28;
+  width: min(100%, 470px);
+  min-height: 2.48em;
+  margin: clamp(8px, 1.5svh, 16px) 0 0;
+  font-size: clamp(17px, 2.65svh, 26px);
+  font-weight: 480;
+  line-height: 1.24;
+  letter-spacing: -.018em;
   text-wrap: balance;
-  animation: welcome-copy-enter 1000ms cubic-bezier(.16, 1, .3, 1) 170ms both;
+}
+
+.brand-tagline__words {
+  display: inline;
+}
+
+.brand-tagline__word {
+  display: inline-block;
+  opacity: 0;
+  animation: word-reveal 620ms cubic-bezier(.16, 1, .3, 1) both;
 }
 
 .welcome-carousel__pagination {
@@ -65,8 +81,8 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
+  padding: 4px 0;
   pointer-events: none;
-  padding-bottom: 12px;
 }
 
 .welcome-carousel__indicator {
@@ -74,78 +90,87 @@
   width: 5px;
   height: 5px;
   flex: 0 0 5px;
-  border-radius: 99px;
-  background: rgba(255,255,255,.48);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .46);
   transition:
-    width 780ms cubic-bezier(.22, 1, .36, 1),
-    background-color 780ms ease,
-    opacity 780ms ease;
+    width 520ms cubic-bezier(.22, 1, .36, 1),
+    background-color 520ms ease,
+    opacity 520ms ease;
 }
 
 .welcome-carousel__indicator.is-active {
   width: 22px;
   flex-basis: 22px;
-  background: rgba(255,255,255,.98);
+  background: rgba(255, 255, 255, .98);
 }
 
 @keyframes welcome-slide-enter {
-  0% {
+  from {
     opacity: 0;
-    transform: translate3d(0, 17px, 0) scale(.985);
+    transform: translate3d(0, 12px, 0) scale(.99);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes welcome-image-enter {
-  0% {
+  from {
     opacity: 0;
-    transform: translate3d(0, 13px, 0) scale(.965);
+    transform: translate3d(0, 9px, 0) scale(.97);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes welcome-copy-enter {
-  0% {
+  from {
     opacity: 0;
-    transform: translate3d(0, 11px, 0);
+    transform: translate3d(0, 8px, 0);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 
-@media (max-height: 760px) {
-  .welcome-carousel__image-wrap {
-    width: clamp(106px, 22vw, 124px);
+@keyframes word-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-height: 620px) {
+  .welcome-carousel {
+    padding-bottom: 20px;
   }
 
-  .welcome-carousel { padding-bottom: 24px; }
+  .welcome-carousel__image-wrap {
+    width: clamp(76px, 16svh, 104px);
+  }
 
   .welcome-carousel .brand-title {
-    margin-top: 19px;
+    margin-top: 10px;
   }
 
   .welcome-carousel .brand-tagline {
-    min-height: 2.56em;
-    margin-top: 17px;
-    font-size: clamp(18px, 4.3vw, 25px);
-  }
-
-  .welcome-carousel__pagination {
-    bottom: 0;
+    min-height: 2.35em;
+    margin-top: 7px;
+    font-size: clamp(16px, 2.5svh, 19px);
   }
 }
 
 @media (max-width: 380px) {
   .welcome-carousel .brand-tagline {
-    font-size: 20px;
+    font-size: clamp(16px, 4.7vw, 19px);
   }
 }
 
@@ -153,8 +178,10 @@
   .welcome-carousel__slide,
   .welcome-carousel__image,
   .welcome-carousel .brand-title,
-  .welcome-carousel .brand-tagline {
+  .brand-tagline__word {
     animation: none;
+    opacity: 1;
+    transform: none;
   }
 
   .welcome-carousel__indicator {
