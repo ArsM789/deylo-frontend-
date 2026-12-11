@@ -3,7 +3,10 @@
   display: flex;
   width: 100%;
   flex-direction: column;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: flex-start;
+  padding-bottom: 28px;
   opacity: 1;
 }
 
@@ -54,7 +57,7 @@
 .welcome-carousel__pagination {
   position: absolute;
   right: 0;
-  bottom: -27px;
+  bottom: 0;
   left: 0;
   display: flex;
   min-height: 8px;
@@ -121,6 +124,8 @@
     width: clamp(106px, 22vw, 124px);
   }
 
+  .welcome-carousel { padding-bottom: 24px; }
+
   .welcome-carousel .brand-title {
     margin-top: 19px;
   }
@@ -132,7 +137,7 @@
   }
 
   .welcome-carousel__pagination {
-    bottom: -22px;
+    bottom: 0;
   }
 }
 
