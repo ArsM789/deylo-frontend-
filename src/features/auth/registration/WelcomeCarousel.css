@@ -1,19 +1,22 @@
 .welcome-carousel {
+  position: relative;
   display: flex;
   width: 100%;
   flex-direction: column;
+  flex: 1 1 auto;
   align-items: center;
-  opacity: 0;
-  animation: reveal-up 900ms cubic-bezier(.2,.75,.25,1) 180ms forwards;
+  justify-content: flex-start;
+  padding-bottom: 28px;
+  opacity: 1;
 }
 
 .welcome-carousel__slide {
   display: flex;
   width: 100%;
-  min-height: 0;
   flex-direction: column;
   align-items: center;
-  animation: carousel-slide-in 480ms cubic-bezier(.2,.75,.25,1) both;
+  animation: welcome-slide-enter 1050ms cubic-bezier(.16, 1, .3, 1) both;
+  transform-origin: 50% 45%;
 }
 
 .welcome-carousel__image-wrap {
@@ -22,11 +25,7 @@
   aspect-ratio: 1;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.32);
-  border-radius: 34px;
-  background: linear-gradient(145deg, rgba(255,255,255,.28), rgba(255,255,255,.08));
-  box-shadow: 0 16px 42px rgba(37, 61, 110, .12);
-  backdrop-filter: blur(12px);
+  border-radius: 30px;
 }
 
 .welcome-carousel__image {
@@ -34,126 +33,129 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: welcome-image-enter 1200ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.welcome-carousel .brand-title {
+  margin-top: 25px;
+  animation: welcome-copy-enter 950ms cubic-bezier(.16, 1, .3, 1) 90ms both;
 }
 
 .welcome-carousel .brand-tagline {
+  display: block;
   max-width: 470px;
   min-height: 2.56em;
-  justify-content: flex-start;
-  margin: 30px 0 0;
+  margin: 22px 0 0;
   font-size: clamp(20px, 4.7vw, 29px);
   line-height: 1.28;
   text-wrap: balance;
-}
-
-.welcome-carousel__controls {
-  display: flex;
-  min-height: 38px;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 16px;
-}
-
-.welcome-carousel__arrow,
-.welcome-carousel__toggle {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid rgba(255,255,255,.38);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(255,255,255,.12);
-  font: inherit;
-  cursor: pointer;
-  transition: background-color 180ms ease, transform 180ms ease, border-color 180ms ease;
-  touch-action: manipulation;
-}
-
-.welcome-carousel__arrow span {
-  margin-top: -3px;
-  font-size: 30px;
-  font-weight: 350;
-  line-height: 1;
-}
-
-.welcome-carousel__toggle {
-  width: 30px;
-  height: 30px;
-  flex-basis: 30px;
-  border-color: transparent;
-  background: transparent;
-  font-size: 12px;
+  animation: welcome-copy-enter 1000ms cubic-bezier(.16, 1, .3, 1) 170ms both;
 }
 
 .welcome-carousel__pagination {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
+  min-height: 8px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
+  pointer-events: none;
 }
 
-.welcome-carousel__dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
+.welcome-carousel__indicator {
+  display: block;
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
   border-radius: 99px;
-  background: rgba(255,255,255,.46);
-  cursor: pointer;
-  transition: width 240ms ease, background-color 240ms ease, transform 240ms ease;
-  touch-action: manipulation;
+  background: rgba(255,255,255,.48);
+  transition:
+    width 780ms cubic-bezier(.22, 1, .36, 1),
+    background-color 780ms ease,
+    opacity 780ms ease;
 }
 
-.welcome-carousel__dot.is-active {
-  width: 23px;
-  background: #fff;
+.welcome-carousel__indicator.is-active {
+  width: 22px;
+  flex-basis: 22px;
+  background: rgba(255,255,255,.98);
 }
 
-.welcome-carousel__arrow:hover,
-.welcome-carousel__toggle:hover {
-  border-color: rgba(255,255,255,.72);
-  background: rgba(255,255,255,.22);
+@keyframes welcome-slide-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 17px, 0) scale(.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-.welcome-carousel__arrow:active,
-.welcome-carousel__toggle:active,
-.welcome-carousel__dot:active { transform: scale(.9); }
-
-.welcome-carousel button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
+@keyframes welcome-image-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 13px, 0) scale(.965);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-@keyframes carousel-slide-in {
-  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes welcome-copy-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 11px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @media (max-height: 760px) {
-  .welcome-carousel__slide { min-height: 190px; }
-  .welcome-carousel__image-wrap { width: clamp(106px, 22vw, 124px); }
-  .welcome-carousel .brand-tagline { min-height: 3.4em; margin-top: 20px; font-size: clamp(18px, 4.3vw, 25px); }
-  .welcome-carousel__controls { margin-top: 10px; }
+  .welcome-carousel__image-wrap {
+    width: clamp(106px, 22vw, 124px);
+  }
+
+  .welcome-carousel { padding-bottom: 24px; }
+
+  .welcome-carousel .brand-title {
+    margin-top: 19px;
+  }
+
+  .welcome-carousel .brand-tagline {
+    min-height: 2.56em;
+    margin-top: 17px;
+    font-size: clamp(18px, 4.3vw, 25px);
+  }
+
+  .welcome-carousel__pagination {
+    bottom: 0;
+  }
 }
 
 @media (max-width: 380px) {
-  .welcome-carousel__slide { min-height: 210px; }
-  .welcome-carousel .brand-tagline { font-size: 20px; }
-  .welcome-carousel__controls { gap: 13px; }
+  .welcome-carousel .brand-tagline {
+    font-size: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-carousel,
   .welcome-carousel__slide,
-  .welcome-carousel__dot,
-  .welcome-carousel__arrow,
-  .welcome-carousel__toggle {
+  .welcome-carousel__image,
+  .welcome-carousel .brand-title,
+  .welcome-carousel .brand-tagline {
     animation: none;
+  }
+
+  .welcome-carousel__indicator {
     transition: none;
   }
-  .welcome-carousel { opacity: 1; }
 }
