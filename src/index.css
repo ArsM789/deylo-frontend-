@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "Deylo Sans";
-  src: url("./assets/font/HankenGrotesk-VariableFont_wght.ttf") format("truetype");
+  src: url("./assets/font/HankenGrotesk/HankenGrotesk-VariableFont_wght.ttf") format("truetype");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
