@@ -36,7 +36,7 @@
   color: #fff;
   background:
     radial-gradient(ellipse at 48% 30%, rgba(116, 153, 191, .42), transparent 52%),
-    linear-gradient(155deg, #6e8aa7 0%, #34495f 39%, #111c2a 76%, #080e17 100%);
+    linear-gradient(155deg, #c9e6fd 0%, #57b8fc 39%, #7d9bfc 76%, #080e17 100%);
   animation: screen-appear 900ms ease-out both;
 }
 
@@ -98,7 +98,7 @@
   animation: reveal-up 900ms cubic-bezier(.2,.75,.25,1) 180ms forwards;
 }
 .brand-mark {
-  width: clamp(104px, 25vw, 144px);
+  width: clamp(124px, 25vw, 144px);
   aspect-ratio: 1;
   border-radius: 31%;
   background: linear-gradient(145deg, #1ba9f5 0%, #399bf4 36%, #8799f3 100%);
@@ -107,10 +107,11 @@
 .brand-title {
   margin: 31px 0 0;
   color: #fff;
+  font-family: "Deylo Sans", "serif";
   font-size: clamp(54px, 12vw, 78px);
   font-weight: 750;
   line-height: .98;
-  letter-spacing: -.065em;
+  letter-spacing: -.035em;
   opacity: 0;
   animation: reveal-up 850ms cubic-bezier(.2,.75,.25,1) 390ms forwards;
 }
@@ -120,7 +121,7 @@
   gap: 12px;
   margin: 43px 0 0;
   color: rgba(255,255,255,.97);
-  font-family: var(--font-serif);
+  font-family: "SF Compact Text";
   font-size: clamp(22px, 5.1vw, 34px);
   font-weight: 700;
   line-height: 1.24;
@@ -134,7 +135,7 @@
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  width: calc(100% - 4px);
+  width: calc(100%);
   max-width: 560px;
   min-height: clamp(390px, 43svh, 520px);
   margin: 0 auto;
