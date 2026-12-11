@@ -1,4 +1,4 @@
-import { getTelegramUser } from '../../../shared/telegram/user'
+import { getTelegramUser } from '../../../shared/telegram/user.ts'
 
 export interface RegistrationIdentity {
   displayName: string | null
