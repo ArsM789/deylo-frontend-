@@ -37,7 +37,9 @@ export function RegistrationScreen() {
       <section className="welcome-panel" aria-labelledby="welcome-title">
         <div className="welcome-panel__content">
           <h2 className="welcome-title" id="welcome-title">
-            <span>Добро пожаловать,</span>
+            <span>
+              {identity.displayName ? 'Добро пожаловать,' : 'Добро пожаловать'}
+            </span>
             {identity.displayName && (
               <span className="welcome-title__name">
                 {identity.avatarUrl && (
