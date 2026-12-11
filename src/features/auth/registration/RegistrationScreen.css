@@ -107,20 +107,6 @@
   align-items: center;
 }
 
-.brand-mark-wrap {
-  opacity: 0;
-  animation: reveal-up 900ms cubic-bezier(.2,.75,.25,1) 180ms forwards;
-}
-
-.brand-mark {
-  display: block;
-  width: clamp(124px, 25vw, 144px);
-  aspect-ratio: 1;
-  border-radius: 31%;
-  object-fit: cover;
-  background: linear-gradient(145deg, #1ba9f5 0%, #399bf4 36%, #8799f3 100%);
-}
-
 .brand-title {
   margin: 31px 0 0;
   color: #fff;
@@ -131,28 +117,6 @@
   letter-spacing: -.035em;
   opacity: 0;
   animation: reveal-up 850ms cubic-bezier(.2,.75,.25,1) 390ms forwards;
-}
-
-.brand-tagline {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 43px 0 0;
-  color: rgba(255,255,255,.97);
-  font-family: var(--font-sans);
-  font-size: clamp(22px, 5.1vw, 34px);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -.035em;
-  opacity: 0;
-  animation: reveal-up 900ms cubic-bezier(.2,.75,.25,1) 620ms forwards;
-}
-
-.tagline-separator {
-  display: inline-block;
-  padding: 0 .12em;
-  color: rgba(255,255,255,.78);
-  font-weight: 500;
 }
 
 .welcome-panel {
@@ -261,7 +225,6 @@
   }
 
   .brand-title { margin-top: 22px; }
-  .brand-tagline { gap: 7px; margin-top: 26px; font-size: clamp(19px, 4.7vw, 27px); }
   .welcome-panel { min-height: 350px; padding-top: 34px; }
   .welcome-actions { gap: 17px; margin-top: 30px; }
   .welcome-button { min-height: 54px; }
@@ -275,7 +238,6 @@
     border-radius: 42px 42px 0 0;
   }
 
-  .brand-tagline { font-size: 21px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
