@@ -23,7 +23,7 @@ function App() {
           </div>
           <h1 className="brand-title" id="brand-title">Deylo</h1>
           <p className="brand-tagline">
-            <span>task <span className="tagline-star">✳</span> schedule <span className="tagline-star">✳</span> home work</span>
+            <span>задачи <span className="tagline-star">✳</span> расписание <span className="tagline-star">✳</span> домашние задание</span>
             <span>connected with your diary</span>
           </p>
         </div>
@@ -31,8 +31,8 @@ function App() {
 
       <section className="welcome-panel" aria-labelledby="welcome-title">
         <div className="welcome-panel__content">
-          <h2 id="welcome-title">Welcome</h2>
-          <p className="welcome-subtitle">your morning assistant</p>
+          <h2 id="welcome-title">Добро пожаловать</h2>
+          <p className="welcome-subtitle">твой утренний помощник</p>
 
           <div className="welcome-actions">
             <button
@@ -40,14 +40,14 @@ function App() {
               type="button"
               onClick={triggerLightImpact}
             >
-              continue with mail or email
+              Войти с помощью почты
             </button>
             <button
               className="welcome-button welcome-button--secondary"
               type="button"
               onClick={triggerLightImpact}
             >
-              continue with Phone Number
+              Войти с помощью телефона
             </button>
           </div>
         </div>
