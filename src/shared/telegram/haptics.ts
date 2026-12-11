@@ -1,5 +1,3 @@
-import type { TelegramWebApp } from './types'
-
 export function triggerLightImpact(): void {
   if (typeof window === 'undefined') return
 
