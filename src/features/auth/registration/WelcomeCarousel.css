@@ -1,5 +1,5 @@
 .welcome-carousel {
-  position: relative;
+  /*position: relative;*/
   display: flex;
   width: 100%;
   flex-direction: column;
@@ -9,6 +9,7 @@
   padding-bottom: 28px;
   opacity: 1;
 }
+
 
 .welcome-carousel__slide {
   display: flex;
@@ -21,7 +22,7 @@
 
 .welcome-carousel__image-wrap {
   display: grid;
-  width: clamp(124px, 25vw, 144px);
+  width: clamp(114px, 25vw, 144px);
   aspect-ratio: 1;
   place-items: center;
   overflow: hidden;
@@ -65,6 +66,7 @@
   justify-content: center;
   gap: 7px;
   pointer-events: none;
+  padding-bottom: 12px;
 }
 
 .welcome-carousel__indicator {

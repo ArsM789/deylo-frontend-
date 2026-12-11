@@ -3,7 +3,7 @@ import { getNextSlideIndex } from './carousel-model'
 import { welcomeSlides } from './welcome-slides'
 import './WelcomeCarousel.css'
 
-const AUTOPLAY_DELAY = 2000
+const AUTOPLAY_DELAY = 3000
 
 export function WelcomeCarousel() {
   const [activeIndex, setActiveIndex] = useState(0)

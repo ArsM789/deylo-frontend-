@@ -29,7 +29,7 @@
 }
 
 .welcome-screen {
-  position: relative;
+  /*position: relative;*/
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -96,7 +96,7 @@
   align-items: flex-start;
   justify-content: center;
   min-height: 0;
-  padding: max(88px, calc(env(safe-area-inset-top, 0px) + 68px)) 20px 10px;
+  padding: max(128px, calc(env(safe-area-inset-top, 0px) + 68px)) 20px 10px;
   text-align: center;
 }
 
@@ -132,7 +132,7 @@
   background: #000;
   text-align: center;
   opacity: 0;
-  animation: panel-rise 1s cubic-bezier(.2,.75,.25,1) 820ms forwards;
+  animation: panel-rise 0.9s cubic-bezier(.2,.75,.25,1) 320ms forwards;
 }
 
 .welcome-panel__content {
@@ -161,6 +161,7 @@
   justify-content: center;
   gap: 10px;
   overflow-wrap: anywhere;
+  font-size: 14px;
 }
 
 .welcome-avatar {
