@@ -13,25 +13,25 @@ export interface WelcomeSlide {
 export const welcomeSlides: WelcomeSlide[] = [
   {
     id: 'schedule',
-    image: 'src/assets/images/deylo-logo.png',
+    image: `${import.meta.env.BASE_URL}src/assets/images/deylo-logo.png`,
     imageAlt: 'Расписание на день',
     text: 'Расписание на день всегда под рукой — занятия и планы в одном месте.',
   },
   {
     id: 'homework',
-    image: 'src/assets/images/deylo-sky-radost.png',
+    image: `${import.meta.env.BASE_URL}src/assets/images/deylo-sky-radost.png`,
     imageAlt: 'Домашние задания',
     text: 'Домашние задания не теряются: Deylo помогает держать их под контролем.',
   },
   {
     id: 'weather',
-    image: 'src/assets/images/deylo-sky-things.png',
+    image: `${import.meta.env.BASE_URL}src/assets/images/deylo-sky-things.png`,
     imageAlt: 'Погода и рекомендации по одежде',
     text: 'Узнавай погоду и получай подсказку, как одеться перед выходом.',
   },
   {
     id: 'reminders',
-    image: 'src/assets/images/deylo-sky-radost.png',
+    image: `${import.meta.env.BASE_URL}src/assets/images/deylo-sky-radost.png`,
     imageAlt: 'Напоминания о делах',
     text: 'Важные дела и события дня — с напоминаниями в нужный момент.',
   },
