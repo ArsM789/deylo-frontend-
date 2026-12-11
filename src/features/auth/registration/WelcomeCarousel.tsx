@@ -59,8 +59,6 @@ export function WelcomeCarousel() {
   }
 
   const textParts = slide.text.split(/(\s+)/)
-  let wordIndex = 0
-
   return (
     <section
       className="welcome-carousel"
@@ -100,8 +98,7 @@ export function WelcomeCarousel() {
                 return part
               }
 
-              const delay = 120 + wordIndex * 55
-              wordIndex += 1
+              const delay = 120 + index * 35
 
               return (
                 <span
