@@ -1,56 +1,85 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
-import { getNextSlideIndex } from './carousel-model'
+import { getNextSlideIndex, getPreviousSlideIndex } from './carousel-model'
 import { welcomeSlides } from './welcome-slides'
 import './WelcomeCarousel.css'
 
-const AUTOPLAY_DELAY = 3000
+const AUTOPLAY_DELAY = 3600
+const SWIPE_THRESHOLD = 48
 
 export function WelcomeCarousel() {
   const [activeIndex, setActiveIndex] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const touchStartX = useRef<number | null>(null)
   const slide = welcomeSlides[activeIndex]
 
   useEffect(() => {
-    if (welcomeSlides.length < 2) return
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updatePreference = () => setReducedMotion(mediaQuery.matches)
 
-    const timeoutId = window.setTimeout(() => {
-      setActiveIndex((current) => getNextSlideIndex(current, welcomeSlides.length))
+    updatePreference()
+    mediaQuery.addEventListener('change', updatePreference)
+
+    return () => mediaQuery.removeEventListener('change', updatePreference)
+  }, [])
+
+  useEffect(() => {
+    if (reducedMotion || welcomeSlides.length < 2) return
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setActiveIndex((current) => getNextSlideIndex(current, welcomeSlides.length))
+      }
     }, AUTOPLAY_DELAY)
 
-    return () => window.clearTimeout(timeoutId)
-  }, [activeIndex])
+    return () => window.clearInterval(intervalId)
+  }, [reducedMotion])
 
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
     const startX = touchStartX.current
     const endX = event.changedTouches[0]?.clientX
     touchStartX.current = null
 
-    if (startX === null || endX === undefined || Math.abs(endX - startX) < 48) return
+    if (startX === null || endX === undefined || Math.abs(endX - startX) < SWIPE_THRESHOLD) return
 
     setActiveIndex((current) => (
       endX < startX
         ? getNextSlideIndex(current, welcomeSlides.length)
-        : (current - 1 + welcomeSlides.length) % welcomeSlides.length
+        : getPreviousSlideIndex(current, welcomeSlides.length)
     ))
   }
 
-  if (welcomeSlides.length === 0) {
-    return <section className="welcome-carousel" aria-label="Deylo"><h1 className="brand-title" id="brand-title">Deylo</h1></section>
+  if (!slide) {
+    return (
+      <section className="welcome-carousel" aria-label="Deylo">
+        <h1 className="brand-title" id="brand-title">Deylo</h1>
+      </section>
+    )
   }
 
+  const textParts = slide.text.split(/(\s+)/)
+  let wordIndex = 0
+
   return (
-    <section className="welcome-carousel" aria-labelledby="brand-title" aria-roledescription="карусель">
+    <section
+      className="welcome-carousel"
+      aria-labelledby="brand-title"
+      aria-roledescription="карусель"
+      onTouchStart={(event) => {
+        touchStartX.current = event.changedTouches[0]?.clientX ?? null
+      }}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={() => {
+        touchStartX.current = null
+      }}
+    >
       <div
         className="welcome-carousel__slide"
         key={slide.id}
         role="group"
         aria-roledescription="слайд"
         aria-label={`${activeIndex + 1} из ${welcomeSlides.length}`}
-        aria-live="off"
-        onTouchStart={(event) => {
-          touchStartX.current = event.changedTouches[0]?.clientX ?? null
-        }}
-        onTouchEnd={handleTouchEnd}
       >
         <div className="welcome-carousel__image-wrap">
           <img
@@ -58,10 +87,34 @@ export function WelcomeCarousel() {
             src={slide.image}
             alt={slide.imageAlt}
             draggable={false}
+            decoding="async"
           />
         </div>
+
         <h1 className="brand-title" id="brand-title">Deylo</h1>
-        <p className="brand-tagline">{slide.text}</p>
+
+        <p className="brand-tagline" aria-label={slide.text}>
+          <span className="brand-tagline__words" aria-hidden="true">
+            {textParts.map((part, index) => {
+              if (/^\s+$/.test(part)) {
+                return part
+              }
+
+              const delay = 120 + wordIndex * 55
+              wordIndex += 1
+
+              return (
+                <span
+                  className="brand-tagline__word"
+                  key={index}
+                  style={{ animationDelay: `${delay}ms` }}
+                >
+                  {part}
+                </span>
+              )
+            })}
+          </span>
+        </p>
       </div>
 
       <div className="welcome-carousel__pagination" aria-hidden="true">
