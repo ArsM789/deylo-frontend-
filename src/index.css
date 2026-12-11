@@ -1,16 +1,26 @@
+@import "./style/tokens.css";
+
+@font-face {
+  font-family: "Deylo Sans";
+  src: url("./assets/font/HankenGrotesk/HankenGrotesk-VariableFont_wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   color: #fff;
   background: #080e19;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --font-sans: "Deylo Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Deylo Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 html {
   min-width: 320px;
@@ -25,10 +35,13 @@ body {
   min-height: 100svh;
   margin: 0;
   overflow-x: hidden;
+  font-family: var(--font-sans);
 }
 
-body, button { font-family: var(--font-sans); }
-button { -webkit-tap-highlight-color: transparent; }
+button {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
 
 button:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.9);
@@ -39,14 +52,4 @@ button:focus-visible {
   min-height: 100vh;
   min-height: 100svh;
   isolation: isolate;
-}
-
-
-@font-face {
-  font-family: "Deylo Sans";
-  src: url("./assets/font/HankenGrotesk/HankenGrotesk-VariableFont_wght.ttf")
-    format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
 }
