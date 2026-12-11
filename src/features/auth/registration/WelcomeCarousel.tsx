@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { getNextSlideIndex } from './carousel-model'
 import { welcomeSlides } from './welcome-slides'
 import './WelcomeCarousel.css'
@@ -20,7 +20,7 @@ export function WelcomeCarousel() {
     return () => window.clearTimeout(timeoutId)
   }, [activeIndex])
 
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     const startX = touchStartX.current
     const endX = event.changedTouches[0]?.clientX
     touchStartX.current = null
@@ -32,6 +32,10 @@ export function WelcomeCarousel() {
         ? getNextSlideIndex(current, welcomeSlides.length)
         : (current - 1 + welcomeSlides.length) % welcomeSlides.length
     ))
+  }
+
+  if (welcomeSlides.length === 0) {
+    return <section className="welcome-carousel" aria-label="Deylo"><h1 className="brand-title" id="brand-title">Deylo</h1></section>
   }
 
   return (
