@@ -1,6 +1,6 @@
-import logo from '../../../assets/images/deylo-logo.png'
 import { triggerLightImpact } from '../../../shared/telegram/haptics'
 import { getRegistrationIdentity } from './registration-model'
+import { WelcomeCarousel } from './WelcomeCarousel'
 import './RegistrationScreen.css'
 
 export function RegistrationScreen() {
@@ -16,21 +16,7 @@ export function RegistrationScreen() {
 
       <section className="welcome-hero" aria-labelledby="brand-title">
         <div className="welcome-hero__content">
-          <div className="brand-mark-wrap" aria-hidden="true">
-            <img className="brand-mark" src={logo} alt="" />
-          </div>
-
-          <h1 className="brand-title" id="brand-title">
-            Deylo
-          </h1>
-
-          <p className="brand-tagline">
-            <span>
-              задачи <span className="tagline-separator">·</span> расписание{' '}
-              <span className="tagline-separator">·</span> домашние задания
-            </span>
-            <span>connected with your diary</span>
-          </p>
+          <WelcomeCarousel />
         </div>
       </section>
 
