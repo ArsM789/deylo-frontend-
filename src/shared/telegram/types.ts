@@ -17,6 +17,8 @@ export interface TelegramWebApp {
   onEvent?: (eventType: 'viewportChanged', eventHandler: () => void) => void
   HapticFeedback?: {
     impactOccurred?: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void
+    selectionChanged?: () => void
+    notificationOccurred?: (type: 'error' | 'success' | 'warning') => void
   }
 }
 
