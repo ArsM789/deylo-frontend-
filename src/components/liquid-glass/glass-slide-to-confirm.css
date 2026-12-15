@@ -79,7 +79,7 @@
 .glass-slide-control:focus-visible { outline: 2px solid rgba(255,255,255,.9); outline-offset: 5px; }
 .glass-slide-control canvas { pointer-events: none; }
 @media (max-width: 380px) {
-  .glass-slide-control [data-glass-slide="label"] { inset-left: 100px !important; font-size: 15px; }
+  .glass-slide-control [data-glass-slide="label"] { left: 100px !important; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .glass-slide-control [data-glass-slide="spinner"] svg { animation-duration: 1.8s; }
