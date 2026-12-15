@@ -1,28 +1,80 @@
-/* Liquid Glass Slide to Confirm: layout and touch fallback for this non-Tailwind Vite app. */
-.glass-slide-control { position: relative; display: block; width: 100%; height: 56px; overflow: visible; border-radius: 999px; color: #62616a; font-size: 14px; font-weight: 600; white-space: nowrap; user-select: none; outline: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-.glass-slide-control [data-glass-slide="track"] { position: absolute; inset: 0; }
-.glass-slide-control [data-glass-slide="bed"] { position: absolute; inset: -8px 0; border-radius: 999px; background: rgba(255,255,255,.13); clip-path: inset(8px 0 round 999px); }
-.glass-slide-control [data-glass-slide="done"] { position: absolute; inset: 0; border-radius: 999px; opacity: 0; }
-.glass-slide-control [data-glass-slide="status"] { position: absolute; top: 0; right: 100%; display: flex; height: 100%; align-items: center; padding-right: 12px; opacity: 0; }
-.glass-slide-control [data-glass-slide="label"] { position: absolute; inset: 0 0 0 62px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0 8px; pointer-events: none; }
-.glass-slide-control [data-glass-slide="fill"] { position: absolute; top: -4px; left: 4px; width: 48px; height: 64px; overflow: hidden; border-radius: 999px; clip-path: inset(8px 0 round 999px); }
-.glass-slide-control [data-glass-slide="copy"] { position: absolute; top: 4px; left: 48px; display: flex; height: 56px; align-items: center; justify-content: center; overflow: hidden; padding: 0 8px; }
-.glass-slide-control [data-glass-slide="thumb"] { position: absolute; z-index: 40; top: 4px; left: 4px; display: flex; width: 48px; height: 48px; align-items: center; justify-content: center; color: #24232a; }
-.glass-slide-control [data-glass-slide="disc"] { position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 9px rgba(0,0,0,.2); }
-.glass-slide-control [data-glass-slide="mark"], .glass-slide-control [data-glass-slide="glyph"] { position: relative; display: flex; }
-.glass-slide-control [data-glass-slide="thumb"] svg { width: 19px; height: 19px; flex: 0 0 auto; }
-.glass-slide-control [data-glass-slide="spinner"], .glass-slide-control [data-glass-slide="check"] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+/* Layout fallback for the upstream Liquid Glass component in this Vite app (no Tailwind runtime). */
+.glass-slide-control {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 56px;
+  min-height: 56px;
+  overflow: visible;
+  border-radius: 999px;
+  color: rgba(255,255,255,.86);
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.22);
+  font: 600 13px/1.2 inherit;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  cursor: grab;
+  outline: none;
+  pointer-events: auto;
+  isolation: isolate;
+}
+.glass-slide-control:active { cursor: grabbing; }
+.glass-slide-control > [data-glass-slide] { pointer-events: none; }
+.glass-slide-control [data-glass-slide="track"] { position: absolute; inset: 0; z-index: 1; }
+.glass-slide-control [data-glass-slide="bed"] {
+  position: absolute; inset: -8px 0; border-radius: 999px;
+  background: rgba(255,255,255,.12); clip-path: inset(8px 0 round 999px);
+}
+.glass-slide-control [data-glass-slide="done"] {
+  position: absolute; inset: 0; border-radius: 999px; opacity: 0;
+  background: #fff; color: #171923;
+}
+.glass-slide-control [data-glass-slide="status"] {
+  position: absolute; top: 0; right: 100%; display: flex; height: 100%;
+  align-items: center; padding-right: 12px; opacity: 0; color: #171923;
+}
+.glass-slide-control [data-glass-slide="label"] {
+  position: absolute; inset: 0 10px 0 58px !important;
+  z-index: 4; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 0 8px; color: rgba(255,255,255,.88);
+  font-size: 13px; font-weight: 650; line-height: 1.15;
+  text-align: center; text-overflow: ellipsis; pointer-events: none;
+}
+.glass-slide-control [data-glass-slide="fill"] {
+  position: absolute; top: -4px; left: 4px; z-index: 8;
+  width: 48px; height: 64px; overflow: hidden; border-radius: 999px;
+  background: #fff; color: #171923; clip-path: inset(8px 0 round 999px);
+}
+.glass-slide-control [data-glass-slide="copy"] {
+  position: absolute; top: 4px; left: 48px; display: flex; height: 56px;
+  width: max-content; align-items: center; justify-content: center;
+  overflow: hidden; padding: 0 8px; color: #171923;
+}
+.glass-slide-control [data-glass-slide="thumb"] {
+  position: absolute; top: 4px; left: 4px; z-index: 40;
+  display: flex; width: 48px; height: 48px; align-items: center; justify-content: center;
+  color: #24232a; pointer-events: none;
+}
+.glass-slide-control [data-glass-slide="disc"] {
+  position: absolute; inset: 0; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 9px rgba(0,0,0,.2);
+}
+.glass-slide-control [data-glass-slide="mark"],
+.glass-slide-control [data-glass-slide="glyph"] { position: relative; display: flex; }
+.glass-slide-control [data-glass-slide="thumb"] svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.glass-slide-control [data-glass-slide="spinner"],
+.glass-slide-control [data-glass-slide="check"] {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0;
+}
 .glass-slide-control [data-glass-slide="spinner"] svg { animation: button-spin .8s linear infinite; }
-.glass-slide-control [data-glass-slide="status"] { color: #fff; }
-.glass-slide-control[aria-disabled="true"] { opacity: .48; cursor: not-allowed; }
-.glass-slide-control:focus-visible { outline: 2px solid #c9bfff; outline-offset: 5px; }
-.glass-slide-control canvas { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .glass-slide-control [data-glass-slide="spinner"] svg { animation-duration: 1.8s; } }
-
-.glass-slide-control [data-glass-slide="fill"],
-.glass-slide-control [data-glass-slide="done"] { background-color: #7C67CC; color: #fff; }
 .glass-slide-control[data-glass-moving] [data-glass-slide="disc"] { opacity: 0; }
-.glass-slide-control [data-glass-slide="thumb"] { transition: color 150ms ease; }
-.glass-slide-control[data-glass-traveling] [data-glass-slide="thumb"] { color: #fff; }
-.glass-slide-control [data-glass-slide="label"] { color: rgba(255,255,255,.82); }
-.glass-slide-control [data-glass-slide="bed"] { background: rgba(255,255,255,.13); }
+.glass-slide-control[data-glass-traveling] [data-glass-slide="thumb"] { color: #171923; }
+.glass-slide-control[aria-disabled="true"] { opacity: .58; cursor: not-allowed; }
+.glass-slide-control:focus-visible { outline: 2px solid rgba(255,255,255,.9); outline-offset: 5px; }
+.glass-slide-control canvas { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .glass-slide-control [data-glass-slide="spinner"] svg { animation-duration: 1.8s; }
+}

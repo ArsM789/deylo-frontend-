@@ -198,3 +198,17 @@
 .registration-button:disabled { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .button-spinner { animation-duration: 1.8s; } }
 
+
+.registration-slide-wrap { position: relative; width: 100%; min-width: 0; padding: 4px 2px; }
+.registration-slide-wrap::after {
+  content: "Сдвинь бегунок до конца";
+  display: block; margin-top: 11px; color: rgba(255,255,255,.54);
+  font-size: 11px; line-height: 1.4; text-align: center;
+}
+.registration-consent input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 360px) {
+  .glass-slide-control [data-glass-slide="label"] { inset-right: 6px !important; padding-right: 3px; padding-left: 3px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .registration-slide-wrap::after { transition: none; }
+}

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { triggerLightImpact, triggerSelectionChanged, triggerSuccessNotification } from '../../../shared/telegram/haptics'
 import { getRegistrationIdentity } from './registration-model'
 import { getNextRegistrationStep, getPreviousRegistrationStep, isCityValid, isRegistrationReady, isStudentNameValid, type RegistrationStep } from './registration-flow'
 import { WelcomeCarousel } from './WelcomeCarousel'
 import { GlassCard } from '../../../components/liquid-glass/glass-card'
 import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slide-to-confirm'
+import { sweepFrom, sweepPage } from '../../../components/liquid-glass/glass-sweep'
 import './RegistrationScreen.css'
 import '../../../components/liquid-glass/glass-slide-to-confirm.css'
 
@@ -41,6 +43,7 @@ export function RegistrationScreen() {
   const [nameError, setNameError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const transitionTimer = useRef<number | null>(null)
+  const completionStarted = useRef(false)
 
   useEffect(() => () => {
     if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current)
@@ -100,9 +103,33 @@ export function RegistrationScreen() {
   }
 
   const completeRegistration = async () => {
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 500))
-    triggerSuccessNotification()
-    setStep('done')
+    // The slider locks itself while pending; this guard also protects against duplicate
+    // callbacks from rapid pointer/key events or a repeated browser event.
+    if (completionStarted.current) return
+    completionStarted.current = true
+
+    const work = new Promise<void>((resolve) => window.setTimeout(resolve, 500))
+    const slider = document.querySelector('.registration-slide-wrap [role="slider"]')
+    const change = () => {
+      flushSync(() => {
+        triggerSuccessNotification()
+        setStep('done')
+      })
+    }
+
+    // Sweep is progressive enhancement: unsupported browsers still complete the flow normally.
+    const swept = slider instanceof HTMLElement
+      ? sweepPage({ ...sweepFrom(slider, 'center'), work, change })
+      : false
+
+    if (!swept) {
+      await work
+      change()
+      return
+    }
+
+    // sweepPage invokes change after work settles, inside the View Transition.
+    await work
   }
 
   const updateCity = (city: string) => {
@@ -282,12 +309,15 @@ export function RegistrationScreen() {
                   <GlassSlideToConfirm
                     disabled={!draft.consent}
                     size="lg"
-                    fillClassName="bg-[#7C67CC] text-white"
-                    pendingLabel="Завершаем…"
+                    fillClassName="bg-white text-[#171923]"
+                    pendingLabel="Подтверждаем…"
                     successLabel="Готово"
-                    errorLabel="Не удалось завершить. Повтори"
+                    errorLabel="Не удалось завершить. Попробуй ещё раз"
+                    threshold={0.9}
+                    hint={false}
+                    shimmer={false}
                     onConfirm={completeRegistration}
-                    onConfirmError={() => triggerLightImpact()}
+                    onConfirmError={() => { completionStarted.current = false; triggerLightImpact() }}
                   >
                     Завершить регистрацию
                   </GlassSlideToConfirm>
