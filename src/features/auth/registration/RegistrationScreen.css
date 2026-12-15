@@ -212,3 +212,11 @@
 @media (prefers-reduced-motion: reduce) {
   .registration-slide-wrap::after { transition: none; }
 }
+
+.registration-slide-hint {
+  margin: 10px 0 0;
+  color: rgba(255,255,255,.62);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}

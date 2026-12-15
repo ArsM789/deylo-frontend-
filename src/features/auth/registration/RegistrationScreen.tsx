@@ -321,6 +321,9 @@ export function RegistrationScreen() {
                   >
                     Завершить регистрацию
                   </GlassSlideToConfirm>
+                  {!draft.consent && (
+                    <p className="registration-slide-hint">Сначала подтверди данные галочкой выше.</p>
+                  )}
                 </div>
               </>
             )}
