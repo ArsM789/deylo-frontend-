@@ -1,6 +1,5 @@
 export function triggerLightImpact(): void {
   if (typeof window === 'undefined') return
-
   try {
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light')
   } catch {
@@ -8,4 +7,20 @@ export function triggerLightImpact(): void {
   }
 }
 
-export {}
+export function triggerSelectionChanged(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.()
+  } catch {
+    // Selection feedback is optional.
+  }
+}
+
+export function triggerSuccessNotification(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.('success')
+  } catch {
+    // Notification feedback is optional.
+  }
+}
