@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { triggerLightImpact, triggerSelectionChanged, triggerSuccessNotification } from '../../../shared/telegram/haptics'
 import { getRegistrationIdentity } from './registration-model'
-import { isCityValid, isSchoolValid, type RegistrationStep } from './registration-flow'
+import { getNextRegistrationStep, getPreviousRegistrationStep, isCityValid, isRegistrationReady, isSchoolValid, type RegistrationStep } from './registration-flow'
 import { WelcomeCarousel } from './WelcomeCarousel'
 import { GlassCard } from '../../../components/liquid-glass/glass-card'
 import './RegistrationScreen.css'
@@ -38,7 +38,7 @@ export function RegistrationScreen() {
     if (step === 'school') return isSchoolValid(draft.school)
     if (step === 'class') return draft.classNumber !== null
     if (step === 'review') return true
-    if (step === 'consent') return draft.consent
+    if (step === 'consent') return isRegistrationReady(draft)
     return false
   }, [draft, step])
 
@@ -48,13 +48,9 @@ export function RegistrationScreen() {
   }
 
   const goBack = () => {
-    const index = STEPS.indexOf(step as RegistrationStep)
-    if (index <= 0) {
-      setStep('welcome')
-      return
-    }
+    const previous = getPreviousRegistrationStep(step as RegistrationStep)
     triggerLightImpact()
-    setStep(STEPS[index - 1])
+    setStep(previous ?? 'welcome')
   }
 
   const continueStep = (event?: FormEvent<HTMLFormElement>) => {
@@ -81,8 +77,8 @@ export function RegistrationScreen() {
       }, 280)
       return
     }
-    const index = STEPS.indexOf(step as RegistrationStep)
-    setStep(STEPS[index + 1])
+    const next = getNextRegistrationStep(step as RegistrationStep)
+    if (next) setStep(next)
   }
 
   const updateCity = (city: string) => {
@@ -173,7 +169,7 @@ export function RegistrationScreen() {
                 <form className="registration-form" onSubmit={continueStep}>
                   <label className="registration-field">
                     <span>Город</span>
-                    <input autoFocus value={draft.city} onChange={(event) => updateCity(event.target.value)} placeholder="Например, Казань" autoComplete="address-level2" />
+                    <input value={draft.city} onChange={(event) => updateCity(event.target.value)} placeholder="Например, Казань" autoComplete="address-level2" />
                     {cityError && <small className="registration-error">{cityError}</small>}
                   </label>
                   <p className="registration-hint">Сейчас выбран город Казань. Его можно изменить.</p>
@@ -189,7 +185,7 @@ export function RegistrationScreen() {
                 <form className="registration-form" onSubmit={continueStep}>
                   <label className="registration-field">
                     <span>Название или номер школы</span>
-                    <input autoFocus value={draft.school} onChange={(event) => updateSchool(event.target.value)} placeholder="Например, школа № 12" autoComplete="organization" />
+                    <input value={draft.school} onChange={(event) => updateSchool(event.target.value)} placeholder="Например, школа № 12" autoComplete="organization" />
                     {schoolError && <small className="registration-error">{schoolError}</small>}
                   </label>
                   <p className="registration-hint">Каталог школ подключается отдельно. Пока это поле сохраняет выбранное название в форме.</p>
@@ -242,7 +238,7 @@ export function RegistrationScreen() {
                 <p className="registration-description">Подтверди, что данные можно использовать для настройки твоего профиля.</p>
                 <label className="registration-consent">
                   <input type="checkbox" checked={draft.consent} onChange={(event) => { triggerSelectionChanged(); setDraft((current) => ({ ...current, consent: event.target.checked })) }} />
-                  <span>Я согласен на обработку указанных данных для работы Deylo.</span>
+                  <span>Я подтверждаю, что данные указаны верно, и разрешаю использовать их для настройки моего профиля Deylo.</span>
                 </label>
                 <p className="registration-hint">Telegram ID используется для связи профиля с аккаунтом. Телефон, почта и пароль не запрашиваются.</p>
                 <button className="registration-button registration-button--primary" type="button" disabled={!canContinue || submitState === 'preparing'} onClick={() => continueStep()}>

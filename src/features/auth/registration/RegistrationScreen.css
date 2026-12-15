@@ -95,7 +95,7 @@
 
 .registration-layout {
   position: relative; display: flex; width: 100%; max-width: 560px; height: 100%; min-height: 0; flex-direction: column;
-  justify-self: center; padding: max(18px,env(safe-area-inset-top,0px)) 24px max(22px,env(safe-area-inset-bottom,0px));
+  justify-self: center; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: max(18px,env(safe-area-inset-top,0px)) 24px max(22px,env(safe-area-inset-bottom,0px));
 }
 .registration-header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 44px; }
 .registration-back {
@@ -154,7 +154,6 @@
 
 @media (max-height: 680px) {
   .registration-step { margin-top: 28px; }
-  .registration-layout { overflow-y: auto; overscroll-behavior: contain; }
   .welcome-hero { padding-top: 14px; padding-bottom: 10px; }
   .welcome-panel { padding-top: 18px; }
 }

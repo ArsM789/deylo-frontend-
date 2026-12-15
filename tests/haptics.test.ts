@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { triggerLightImpact } from '../src/shared/telegram/haptics.ts'
+import { triggerLightImpact, triggerSelectionChanged, triggerSuccessNotification } from '../src/shared/telegram/haptics.ts'
 
 const originalWindow = globalThis.window
 
@@ -30,4 +30,22 @@ test('does not throw when the Telegram haptic API throws', () => {
   } as unknown as Window
 
   assert.doesNotThrow(() => triggerLightImpact())
+})
+
+test('requests selection feedback when supported', () => {
+  let called = false
+  globalThis.window = {
+    Telegram: { WebApp: { HapticFeedback: { selectionChanged: () => { called = true } } } },
+  } as unknown as Window
+  triggerSelectionChanged()
+  assert.equal(called, true)
+})
+
+test('requests a success notification when supported', () => {
+  let result = ''
+  globalThis.window = {
+    Telegram: { WebApp: { HapticFeedback: { notificationOccurred: (value: string) => { result = value } } } },
+  } as unknown as Window
+  triggerSuccessNotification()
+  assert.equal(result, 'success')
 })
