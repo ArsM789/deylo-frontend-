@@ -10,7 +10,10 @@
   color: rgba(255,255,255,.86);
   background: rgba(255,255,255,.12);
   border: 1px solid rgba(255,255,255,.22);
-  font: 600 13px/1.2 inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
   user-select: none;
   -webkit-user-select: none;
