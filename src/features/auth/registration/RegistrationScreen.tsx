@@ -308,12 +308,12 @@ export function RegistrationScreen() {
                 <div className="registration-slide-wrap">
                   <GlassSlideToConfirm
                     disabled={!draft.consent}
-                    size="lg"
+                    size="xl"
                     fillClassName="bg-white text-[#171923]"
                     pendingLabel="Подтверждаем…"
                     successLabel="Готово"
                     errorLabel="Не удалось завершить. Попробуй ещё раз"
-                    threshold={0.9}
+                    threshold={0.82}
                     hint={false}
                     shimmer={false}
                     onConfirm={completeRegistration}
