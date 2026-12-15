@@ -53,7 +53,7 @@ export function WelcomeCarousel() {
   if (!slide) {
     return (
       <section className="welcome-carousel" aria-label="Deylo">
-        <h1 className="brand-title" id="brand-title">Deylo</h1>
+        <h1 className="brand-title brand-title__lockup" id="brand-title"><span>Deylo</span><span className="beta-badge beta-badge--hero">BETA</span></h1>
       </section>
     )
   }

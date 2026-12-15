@@ -1,52 +1,81 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { triggerLightImpact, triggerSelectionChanged, triggerSuccessNotification } from '../../../shared/telegram/haptics'
 import { getRegistrationIdentity } from './registration-model'
-import { getNextRegistrationStep, getPreviousRegistrationStep, isCityValid, isRegistrationReady, isSchoolValid, type RegistrationStep } from './registration-flow'
+import { getNextRegistrationStep, getPreviousRegistrationStep, isCityValid, isRegistrationReady, isStudentNameValid, type RegistrationStep } from './registration-flow'
 import { WelcomeCarousel } from './WelcomeCarousel'
 import { GlassCard } from '../../../components/liquid-glass/glass-card'
+import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slide-to-confirm'
 import './RegistrationScreen.css'
+import '../../../components/liquid-glass/glass-slide-to-confirm.css'
 
 interface RegistrationDraft {
+  firstName: string
+  lastName: string
   city: string
-  school: string
   classNumber: number | null
+  classLetter: string
   consent: boolean
 }
 
 const INITIAL_DRAFT: RegistrationDraft = {
+  firstName: '',
+  lastName: '',
   city: 'Казань',
-  school: '',
   classNumber: null,
+  classLetter: '',
   consent: false,
 }
 
-const STEPS: RegistrationStep[] = ['city', 'school', 'class', 'review', 'consent']
+const STEPS: RegistrationStep[] = ['city', 'school', 'student', 'class', 'review', 'consent']
+const CLASS_LETTERS = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З']
+
+function Brand({ className = '' }: { className?: string }) {
+  return <div className={`registration-brand ${className}`}><span>Deylo</span><span className="beta-badge">BETA</span></div>
+}
 
 export function RegistrationScreen() {
   const identity = getRegistrationIdentity()
   const [step, setStep] = useState<RegistrationStep | 'welcome' | 'done'>('welcome')
   const [draft, setDraft] = useState<RegistrationDraft>(INITIAL_DRAFT)
   const [cityError, setCityError] = useState('')
-  const [schoolError, setSchoolError] = useState('')
-  const [submitState, setSubmitState] = useState<'idle' | 'preparing'>('idle')
+  const [nameError, setNameError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const transitionTimer = useRef<number | null>(null)
+
+  useEffect(() => () => {
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current)
+  }, [])
 
   const currentStepIndex = STEPS.indexOf(step as RegistrationStep)
   const progress = currentStepIndex < 0 ? 0 : ((currentStepIndex + 1) / STEPS.length) * 100
   const canContinue = useMemo(() => {
     if (step === 'city') return isCityValid(draft.city)
-    if (step === 'school') return isSchoolValid(draft.school)
-    if (step === 'class') return draft.classNumber !== null
+    if (step === 'school') return true
+    if (step === 'student') return isStudentNameValid(draft.firstName) && isStudentNameValid(draft.lastName)
+    if (step === 'class') return draft.classNumber !== null && !!draft.classLetter
     if (step === 'review') return true
     if (step === 'consent') return isRegistrationReady(draft)
     return false
   }, [draft, step])
 
+  const advance = (next: RegistrationStep | 'done') => {
+    setIsLoading(true)
+    transitionTimer.current = window.setTimeout(() => {
+      setStep(next)
+      setIsLoading(false)
+      transitionTimer.current = null
+      triggerSelectionChanged()
+    }, 500)
+  }
+
   const start = () => {
+    if (isLoading) return
     triggerLightImpact()
-    setStep('city')
+    advance('city')
   }
 
   const goBack = () => {
+    if (isLoading) return
     const previous = getPreviousRegistrationStep(step as RegistrationStep)
     triggerLightImpact()
     setStep(previous ?? 'welcome')
@@ -54,30 +83,26 @@ export function RegistrationScreen() {
 
   const continueStep = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
+    if (isLoading) return
     if (step === 'city' && !isCityValid(draft.city)) {
       setCityError('Укажи название города — не менее двух символов.')
       return
     }
-    if (step === 'school' && !isSchoolValid(draft.school)) {
-      setSchoolError('Укажи название школы — не менее трёх символов.')
+    if (step === 'student' && (!isStudentNameValid(draft.firstName) || !isStudentNameValid(draft.lastName))) {
+      setNameError('Укажи имя и фамилию.')
       return
     }
-    if (step === 'class' && draft.classNumber === null) return
+    if (step === 'class' && (!draft.classNumber || !draft.classLetter)) return
     if (step === 'consent' && !draft.consent) return
-
     triggerLightImpact()
-    if (step === 'consent') {
-      // The frontend flow is ready, but profile creation requires the backend API.
-      setSubmitState('preparing')
-      window.setTimeout(() => {
-        setSubmitState('idle')
-        triggerSuccessNotification()
-        setStep('done')
-      }, 280)
-      return
-    }
     const next = getNextRegistrationStep(step as RegistrationStep)
-    if (next) setStep(next)
+    if (next) advance(next)
+  }
+
+  const completeRegistration = async () => {
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 500))
+    triggerSuccessNotification()
+    setStep('done')
   }
 
   const updateCity = (city: string) => {
@@ -85,9 +110,9 @@ export function RegistrationScreen() {
     if (cityError) setCityError('')
   }
 
-  const updateSchool = (school: string) => {
-    setDraft((current) => ({ ...current, school }))
-    if (schoolError) setSchoolError('')
+  const updateName = (field: 'firstName' | 'lastName', value: string) => {
+    setDraft((current) => ({ ...current, [field]: value }))
+    if (nameError) setNameError('')
   }
 
   return (
@@ -116,9 +141,8 @@ export function RegistrationScreen() {
               </h2>
               <p className="welcome-subtitle">твой утренний помощник</p>
               <div className="welcome-actions">
-                <button className="welcome-button welcome-button--primary" type="button" onClick={start}>
-                  Начать
-                  <span aria-hidden="true">→</span>
+                <button className="welcome-button welcome-button--primary" type="button" onClick={start} disabled={isLoading}>
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Подготавливаем…</> : <>Начать <span aria-hidden="true">→</span></>}
                 </button>
                 <p className="welcome-privacy">Регистрация займёт около минуты. Пароль и номер телефона не нужны.</p>
               </div>
@@ -127,18 +151,18 @@ export function RegistrationScreen() {
         </>
       ) : step === 'done' ? (
         <section className="registration-layout registration-layout--done">
-          <div className="registration-brand">Deylo</div>
+          <Brand />
           <div className="registration-step registration-step--done" key="done">
             <div className="registration-success-mark" aria-hidden="true">✓</div>
-            <p className="registration-eyebrow">ПЕРВЫЙ ШАГ ГОТОВ</p>
-            <h1>Данные собраны</h1>
+            <p className="registration-eyebrow">BETA · ПРЕДВАРИТЕЛЬНАЯ РЕГИСТРАЦИЯ</p>
+            <h1>Всё готово</h1>
             <p className="registration-description">
-              Экран регистрации готов. Создание профиля и загрузка расписания заработают после подключения серверного API.
+              Данные заполнены. Создание профиля и загрузка расписания появятся после подключения серверной части.
             </p>
             <div className="registration-summary">
-              <span>{draft.city}</span>
-              <span>{draft.school}</span>
-              <span>{draft.classNumber} класс</span>
+              <span>{draft.firstName} {draft.lastName}</span>
+              <span>{draft.city}, школа № 12</span>
+              <span>{draft.classNumber}{draft.classLetter} класс</span>
             </div>
             <button className="registration-button registration-button--primary" type="button" onClick={() => { triggerLightImpact(); setStep('welcome') }}>
               На главный экран
@@ -148,10 +172,10 @@ export function RegistrationScreen() {
       ) : (
         <section className="registration-layout" aria-label="Регистрация ученика">
           <header className="registration-header">
-            <button className="registration-back" type="button" onClick={goBack} aria-label="Назад">
+            <button className="registration-back" type="button" onClick={goBack} aria-label="Назад" disabled={isLoading}>
               <span aria-hidden="true">←</span>
             </button>
-            <div className="registration-brand">Deylo</div>
+            <Brand />
             <span className="registration-counter">{currentStepIndex + 1} / {STEPS.length}</span>
           </header>
 
@@ -164,54 +188,67 @@ export function RegistrationScreen() {
             {step === 'city' && (
               <>
                 <h1>В каком ты городе?</h1>
-                <p className="registration-description">Найдём твою школу и привяжем расписание к нужному городу.</p>
+                <p className="registration-description">Укажи город, в котором находится твоя школа.</p>
                 <form className="registration-form" onSubmit={continueStep}>
                   <label className="registration-field">
                     <span>Город</span>
                     <input value={draft.city} onChange={(event) => updateCity(event.target.value)} placeholder="Например, Казань" autoComplete="address-level2" />
                     {cityError && <small className="registration-error">{cityError}</small>}
                   </label>
-                  <p className="registration-hint">Сейчас выбран город Казань. Его можно изменить.</p>
-                  <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue}>Продолжить <span aria-hidden="true">→</span></button>
+                  <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue || isLoading}>
+                    {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
+                  </button>
                 </form>
               </>
             )}
 
             {step === 'school' && (
               <>
-                <h1>В какой школе учишься?</h1>
-                <p className="registration-description">Укажи школу, чтобы Deylo мог подобрать расписание твоего класса.</p>
+                <h1>Твоя школа</h1>
+                <p className="registration-description">На этапе Beta Deylo работает только с одной школой.</p>
+                <GlassCard material="tinted" className="registration-school-card">
+                  <span className="registration-school-icon" aria-hidden="true">12</span>
+                  <div><strong>Школа № 12</strong><span>{draft.city}</span></div>
+                  <span className="registration-school-check" aria-label="Выбрано">✓</span>
+                </GlassCard>
+                <p className="registration-beta-note"><span className="beta-badge">BETA</span> Пока доступна только школа № 12. Поддержку других школ добавим позже.</p>
+                <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
+                </button>
+              </>
+            )}
+
+            {step === 'student' && (
+              <>
+                <h1>Как тебя зовут?</h1>
+                <p className="registration-description">Укажи имя и фамилию, чтобы отображать их в твоём профиле.</p>
                 <form className="registration-form" onSubmit={continueStep}>
-                  <label className="registration-field">
-                    <span>Название или номер школы</span>
-                    <input value={draft.school} onChange={(event) => updateSchool(event.target.value)} placeholder="Например, школа № 12" autoComplete="organization" />
-                    {schoolError && <small className="registration-error">{schoolError}</small>}
-                  </label>
-                  <p className="registration-hint">Каталог школ подключается отдельно. Пока это поле сохраняет выбранное название в форме.</p>
-                  <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue}>Продолжить <span aria-hidden="true">→</span></button>
+                  <label className="registration-field"><span>Имя</span><input value={draft.firstName} onChange={(event) => updateName('firstName', event.target.value)} placeholder="Имя" autoComplete="given-name" /></label>
+                  <label className="registration-field"><span>Фамилия</span><input value={draft.lastName} onChange={(event) => updateName('lastName', event.target.value)} placeholder="Фамилия" autoComplete="family-name" /></label>
+                  {nameError && <small className="registration-error">{nameError}</small>}
+                  <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue || isLoading}>
+                    {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
+                  </button>
                 </form>
               </>
             )}
 
             {step === 'class' && (
               <>
-                <h1>В каком ты классе?</h1>
-                <p className="registration-description">Это нужно, чтобы показывать расписание и домашние задания именно твоего класса.</p>
+                <h1>Твой класс</h1>
+                <p className="registration-description">Выбери номер класса и его букву.</p>
+                <span className="registration-field-label">Класс</span>
                 <div className="class-grid" role="group" aria-label="Выбери класс">
                   {Array.from({ length: 11 }, (_, index) => index + 1).map((classNumber) => (
-                    <button
-                      className={`class-option${draft.classNumber === classNumber ? ' is-selected' : ''}`}
-                      key={classNumber}
-                      type="button"
-                      aria-pressed={draft.classNumber === classNumber}
-                      onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classNumber })) }}
-                    >
-                      {classNumber}
-                    </button>
+                    <button className={`class-option${draft.classNumber === classNumber ? ' is-selected' : ''}`} key={classNumber} type="button" aria-pressed={draft.classNumber === classNumber} onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classNumber })) }}>{classNumber}</button>
                   ))}
                 </div>
-                <button className="registration-button registration-button--primary" type="button" disabled={!canContinue} onClick={() => continueStep()}>
-                  Продолжить <span aria-hidden="true">→</span>
+                <span className="registration-field-label registration-field-label--letter">Буква класса</span>
+                <div className="letter-grid" role="group" aria-label="Выбери букву класса">
+                  {CLASS_LETTERS.map((letter) => <button className={`letter-option${draft.classLetter === letter ? ' is-selected' : ''}`} key={letter} type="button" aria-pressed={draft.classLetter === letter} onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classLetter: letter })) }}>{letter}</button>)}
+                </div>
+                <button className="registration-button registration-button--primary" type="button" disabled={!canContinue || isLoading} onClick={() => continueStep()}>
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
                 </button>
               </>
             )}
@@ -219,31 +256,42 @@ export function RegistrationScreen() {
             {step === 'review' && (
               <>
                 <h1>Проверь данные</h1>
-                <p className="registration-description">Убедись, что мы правильно указали твою школу и класс.</p>
+                <p className="registration-description">Убедись, что всё указано верно.</p>
                 <GlassCard material="tinted" className="registration-glass-card">
+                  <div className="registration-review-row"><span>Имя</span><strong>{draft.firstName} {draft.lastName}</strong></div>
                   <div className="registration-review-row"><span>Город</span><strong>{draft.city}</strong></div>
-                  <div className="registration-review-row"><span>Школа</span><strong>{draft.school}</strong></div>
-                  <div className="registration-review-row"><span>Класс</span><strong>{draft.classNumber} класс</strong></div>
+                  <div className="registration-review-row"><span>Школа</span><strong>№ 12</strong></div>
+                  <div className="registration-review-row"><span>Класс</span><strong>{draft.classNumber}{draft.classLetter}</strong></div>
                 </GlassCard>
-                <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()}>
-                  Всё верно <span aria-hidden="true">→</span>
+                <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Всё верно <span aria-hidden="true">→</span></>}
                 </button>
               </>
             )}
 
             {step === 'consent' && (
               <>
-                <h1>Почти готово</h1>
-                <p className="registration-description">Подтверди, что данные можно использовать для настройки твоего профиля.</p>
+                <h1>Подтверди данные</h1>
+                <p className="registration-description">Проверь информацию и сдвинь ползунок, чтобы завершить предварительную регистрацию.</p>
                 <label className="registration-consent">
                   <input type="checkbox" checked={draft.consent} onChange={(event) => { triggerSelectionChanged(); setDraft((current) => ({ ...current, consent: event.target.checked })) }} />
-                  <span>Я подтверждаю, что данные указаны верно, и разрешаю использовать их для настройки моего профиля Deylo.</span>
+                  <span>Я подтверждаю, что указанные данные верны и могут использоваться для настройки моего профиля.</span>
                 </label>
-                <p className="registration-hint">Telegram ID используется для связи профиля с аккаунтом. Телефон, почта и пароль не запрашиваются.</p>
-                <button className="registration-button registration-button--primary" type="button" disabled={!canContinue || submitState === 'preparing'} onClick={() => continueStep()}>
-                  {submitState === 'preparing' ? 'Подготавливаем…' : 'Подготовить профиль'}
-                  {submitState !== 'preparing' && <span aria-hidden="true">→</span>}
-                </button>
+                <p className="registration-hint">Пока это демонстрационный этап: данные ещё не отправляются на сервер и не сохраняются в профиле.</p>
+                <div className="registration-slide-wrap">
+                  <GlassSlideToConfirm
+                    disabled={!draft.consent}
+                    size="lg"
+                    fillClassName="bg-[#7C67CC] text-white"
+                    pendingLabel="Завершаем…"
+                    successLabel="Готово"
+                    errorLabel="Не удалось завершить. Повтори"
+                    onConfirm={completeRegistration}
+                    onConfirmError={() => triggerLightImpact()}
+                  >
+                    Завершить регистрацию
+                  </GlassSlideToConfirm>
+                </div>
               </>
             )}
           </div>
