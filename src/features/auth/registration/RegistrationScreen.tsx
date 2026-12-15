@@ -21,7 +21,6 @@ const INITIAL_DRAFT: RegistrationDraft = {
 }
 
 const STEPS: RegistrationStep[] = ['city', 'school', 'class', 'review', 'consent']
-const STEP_LABELS = ['Город', 'Школа', 'Класс', 'Проверка', 'Согласие']
 
 export function RegistrationScreen() {
   const identity = getRegistrationIdentity()
