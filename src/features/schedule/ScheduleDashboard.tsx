@@ -75,11 +75,13 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   const [selectedDate, setSelectedDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()))
   const [schedule, setSchedule] = useState<DaySchedule | null>(null)
   const [loadState, setLoadState] = useState<LoadState>('loading')
-  const [activeTab, setActiveTab] = useState<Tab>('schedule')\n  const [reloadToken, setReloadToken] = useState(0)
+  const [activeTab, setActiveTab] = useState<Tab>('schedule')
+  const [reloadToken, setReloadToken] = useState(0)
   const [tasks, setTasks] = useState<StudentTask[]>([])
   const weekScroller = useRef<HTMLDivElement>(null)
   const weekRefs = useRef(new Map<number, HTMLDivElement>())
-  const requestId = useRef(0)\n  const weekScrollTimer = useRef<number | null>(null)
+  const requestId = useRef(0)
+  const weekScrollTimer = useRef<number | null>(null)
   const selectedKey = dateKey(selectedDate)
   const currentWeek = useMemo(() => startOfWeek(selectedDate).getTime(), [selectedKey])
   const weeks = useMemo(() => Array.from({ length: 19 }, (_, index) => {
@@ -126,7 +128,34 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     const target = weekRefs.current.get(monday.getTime())
     if (target && weekScroller.current) weekScroller.current.scrollTo({ left: target.offsetLeft - (weekScroller.current.clientWidth - target.clientWidth) / 2, behavior: 'smooth' })
   }, [selectedDate, selectDate])
-  const handleWeekScroll = useCallback(() => {\n    if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current)\n    weekScrollTimer.current = window.setTimeout(() => {\n      const container = weekScroller.current\n      if (!container) return\n      const center = container.scrollLeft + container.clientWidth / 2\n      let nearest: HTMLDivElement | null = null\n      let nearestDistance = Number.POSITIVE_INFINITY\n      weekRefs.current.forEach((element) => {\n        const elementCenter = element.offsetLeft + element.clientWidth / 2\n        const distance = Math.abs(elementCenter - center)\n        if (distance < nearestDistance) { nearest = element; nearestDistance = distance }\n      })\n      if (nearest) {\n        const weekStart = new Date((nearest as HTMLDivElement).dataset.weekStart || '')\n        if (!Number.isNaN(weekStart.getTime())) {\n          const dayOffset = (selectedDate.getDay() + 6) % 7\n          const nextDate = addDays(weekStart, dayOffset)\n          if (dateKey(nextDate) !== dateKey(selectedDate)) setSelectedDate(nextDate)\n        }\n      }\n      weekScrollTimer.current = null\n    }, 90)\n  }, [selectedDate])\n\n  useEffect(() => () => { if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current) }, [])\n\n  const toggleTask = useCallback((id: string) => {
+  const handleWeekScroll = useCallback(() => {
+    if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current)
+    weekScrollTimer.current = window.setTimeout(() => {
+      const container = weekScroller.current
+      if (!container) return
+      const center = container.scrollLeft + container.clientWidth / 2
+      let nearest: HTMLDivElement | null = null
+      let nearestDistance = Number.POSITIVE_INFINITY
+      weekRefs.current.forEach((element) => {
+        const elementCenter = element.offsetLeft + element.clientWidth / 2
+        const distance = Math.abs(elementCenter - center)
+        if (distance < nearestDistance) { nearest = element; nearestDistance = distance }
+      })
+      if (nearest) {
+        const weekStart = new Date((nearest as HTMLDivElement).dataset.weekStart || '')
+        if (!Number.isNaN(weekStart.getTime())) {
+          const dayOffset = (selectedDate.getDay() + 6) % 7
+          const nextDate = addDays(weekStart, dayOffset)
+          if (dateKey(nextDate) !== dateKey(selectedDate)) setSelectedDate(nextDate)
+        }
+      }
+      weekScrollTimer.current = null
+    }, 90)
+  }, [selectedDate])
+
+  useEffect(() => () => { if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current) }, [])
+
+  const toggleTask = useCallback((id: string) => {
     triggerLightImpact()
     setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task))
   }, [])
