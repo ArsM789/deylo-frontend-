@@ -55,7 +55,8 @@ export async function getDaySchedule(
 
   const key = localDateKey(date)
   const weekday = date.getDay()
-  const month = date.getMonth()\n  const quarter = month >= 8 && month <= 10 ? 1 : month === 11 || month <= 1 ? 2 : month >= 2 && month <= 4 ? 3 : 4
+  const month = date.getMonth()
+  const quarter = month >= 8 && month <= 10 ? 1 : month === 11 || month <= 1 ? 2 : month >= 2 && month <= 4 ? 3 : 4
   const base: DaySchedule = {
     date: key,
     lessons: [],
