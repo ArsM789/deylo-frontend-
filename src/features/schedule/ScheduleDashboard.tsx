@@ -114,7 +114,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     return () => controller.abort()
   }, [selectedDate, profile, reloadToken])
 
-  const scrollToWeek = useCallback((date: Date) => {
+  const scrollToWeek = useCallback((date: Date, behavior: ScrollBehavior = 'smooth') => {
     const monday = startOfWeek(date)
     const index = weeks.findIndex((week) => week.getTime() === monday.getTime())
     const target = weekRefs.current.get(monday.getTime())
@@ -124,7 +124,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       const targetLeft = target.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft
       container.scrollTo({
         left: targetLeft - (container.clientWidth - target.clientWidth) / 2,
-        behavior: 'smooth',
+        behavior,
       })
     }
   }, [weeks])
