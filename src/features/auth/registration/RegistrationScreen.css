@@ -136,3 +136,35 @@
   .registration-step:has(.registration-slide-wrap) { margin-top: 22px; }
   .registration-slide-wrap { padding-top: 22px; padding-bottom: 20px; }
 }
+
+
+/* Telegram Mini Apps: keep app content below native header controls and above system UI. */
+.welcome-hero {
+  padding-top: calc(clamp(20px, 4.5svh, 46px) + max(
+    env(safe-area-inset-top, 0px),
+    var(--tg-safe-area-inset-top, 0px),
+    var(--tg-content-safe-area-inset-top, 0px)
+  ));
+}
+.welcome-panel {
+  padding-bottom: max(
+    18px,
+    env(safe-area-inset-bottom, 0px),
+    var(--tg-safe-area-inset-bottom, 0px),
+    var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+}
+.registration-layout {
+  padding-top: max(
+    18px,
+    env(safe-area-inset-top, 0px),
+    var(--tg-safe-area-inset-top, 0px),
+    var(--tg-content-safe-area-inset-top, 0px)
+  );
+  padding-bottom: max(
+    22px,
+    env(safe-area-inset-bottom, 0px),
+    var(--tg-safe-area-inset-bottom, 0px),
+    var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+}

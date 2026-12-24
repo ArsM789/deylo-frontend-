@@ -7,14 +7,29 @@ export interface TelegramWebAppUser {
   photo_url?: string
 }
 
+export interface TelegramSafeAreaInset {
+  top?: number
+  bottom?: number
+  left?: number
+  right?: number
+}
+
+export type TelegramWebAppEvent =
+  | 'viewportChanged'
+  | 'safeAreaChanged'
+  | 'contentSafeAreaChanged'
+  | 'fullscreenChanged'
+
 export interface TelegramWebApp {
   ready?: () => void
   expand?: () => void
   viewportStableHeight?: number
+  safeAreaInset?: TelegramSafeAreaInset
+  contentSafeAreaInset?: TelegramSafeAreaInset
   initDataUnsafe?: {
     user?: TelegramWebAppUser
   }
-  onEvent?: (eventType: 'viewportChanged', eventHandler: () => void) => void
+  onEvent?: (eventType: TelegramWebAppEvent, eventHandler: () => void) => void
   HapticFeedback?: {
     impactOccurred?: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void
     selectionChanged?: () => void
