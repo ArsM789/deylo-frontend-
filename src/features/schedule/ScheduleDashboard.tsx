@@ -95,12 +95,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   }, [today])
 
   useEffect(() => {
-    if (activeTab !== 'schedule') return
-    const frame = window.requestAnimationFrame(() => scrollToWeek(selectedDate, 'auto'))
-    return () => window.cancelAnimationFrame(frame)
-  }, [activeTab, scrollToWeek, selectedDate])
-
-  useEffect(() => {
     const controller = new AbortController()
     const id = ++requestId.current
     getDaySchedule(selectedDate, profile, controller.signal).then((result) => {
@@ -134,6 +128,12 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       })
     }
   }, [weeks])
+  useEffect(() => {
+    if (activeTab !== 'schedule') return
+    const frame = window.requestAnimationFrame(() => scrollToWeek(selectedDate, 'auto'))
+    return () => window.cancelAnimationFrame(frame)
+  }, [activeTab, scrollToWeek, selectedDate])
+
   const selectDate = useCallback((date: Date) => {
     triggerSelectionChanged()
     setLoadState('loading')
