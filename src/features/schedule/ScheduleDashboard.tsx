@@ -83,7 +83,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   const requestId = useRef(0)
   const weekScrollTimer = useRef<number | null>(null)
   const selectedKey = dateKey(selectedDate)
-  const currentWeek = useMemo(() => startOfWeek(selectedDate).getTime(), [selectedKey])
   const weeks = useMemo(() => Array.from({ length: 19 }, (_, index) => {
     const monday = startOfWeek(today)
     return addDays(monday, (index - 9) * 7)
@@ -99,7 +98,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   useEffect(() => {
     const controller = new AbortController()
     const id = ++requestId.current
-    setLoadState('loading')
     getDaySchedule(selectedDate, profile, controller.signal).then((result) => {
       if (id !== requestId.current) return
       if (result.status === 'unavailable') {
@@ -115,10 +113,11 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       if (id === requestId.current) setLoadState('error')
     })
     return () => controller.abort()
-  }, [selectedKey, profile, reloadToken])
+  }, [selectedDate, profile, reloadToken])
 
   const selectDate = useCallback((date: Date) => {
     triggerSelectionChanged()
+    setLoadState('loading')
     setSelectedDate(new Date(date.getFullYear(), date.getMonth(), date.getDate()))
   }, [])
   const moveWeek = useCallback((direction: number) => {
@@ -146,7 +145,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
         if (!Number.isNaN(weekStart.getTime())) {
           const dayOffset = (selectedDate.getDay() + 6) % 7
           const nextDate = addDays(weekStart, dayOffset)
-          if (dateKey(nextDate) !== dateKey(selectedDate)) setSelectedDate(nextDate)
+          if (dateKey(nextDate) !== dateKey(selectedDate)) { setLoadState('loading'); setSelectedDate(nextDate) }
         }
       }
       weekScrollTimer.current = null
@@ -194,7 +193,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       {activeTab === 'schedule' ? <>
         <div className="schedule-heading"><div><h2>{isToday ? 'Расписание на сегодня' : 'Расписание'}</h2><p>{dateLabel} · {schedule ? `${schedule.quarter} четверть` : 'Загружаем данные'}</p></div><span className="schedule-heading__date">{selectedDate.toLocaleDateString('ru-RU', { weekday: 'short' })}</span></div>
         {loadState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем расписание…</p></div>}
-        {loadState === 'error' && <div className="schedule-state"><div className="schedule-state__icon">!</div><h3>Не удалось загрузить данные</h3><p>Проверь соединение и попробуй ещё раз.</p><button type="button" onClick={() => setReloadToken((value) => value + 1)}>Повторить</button></div>}
+        {loadState === 'error' && <div className="schedule-state"><div className="schedule-state__icon">!</div><h3>Не удалось загрузить данные</h3><p>Проверь соединение и попробуй ещё раз.</p><button type="button" onClick={() => { setLoadState('loading'); setReloadToken((value) => value + 1) }}>Повторить</button></div>}
         {loadState === 'ready' && schedule && <>
           {schedule.notice && <p className="schedule-notice">{schedule.notice}</p>}
           {schedule.dayType !== 'school' ? <div className="schedule-state schedule-state--holiday"><div className="schedule-state__icon">✦</div><h3>{schedule.dayType === 'weekend' ? 'Время отдохнуть' : schedule.dayType === 'quarter-break' ? 'Каникулы' : 'Новогодние каникулы'}</h3><p>{schedule.notice}</p></div> : <>
