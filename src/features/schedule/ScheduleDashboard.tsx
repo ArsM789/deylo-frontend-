@@ -214,7 +214,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
           {schedule.notice && <p className="schedule-notice">{schedule.notice}</p>}
           {schedule.dayType !== 'school' ? <div className="schedule-state schedule-state--holiday"><div className="schedule-state__icon">✦</div><h3>{schedule.dayType === 'weekend' ? 'Выходной' : schedule.dayType === 'free-form' ? 'Свободная форма' : schedule.dayType === 'quarter-break' ? 'Каникулы' : 'Праздничный день'}</h3><p>{schedule.notice}</p></div> : <>
             <TasksBlock tasks={tasks} onToggle={toggleTask}/>
-            {schedule.lessons.length ? <div className="schedule-lessons">{schedule.lessons.map((lesson, index) => <div key={lesson.id}><LessonCard lesson={lesson}/></div>)}</div> : <div className="schedule-state"><h3>На этот день уроков нет</h3><p>Пока расписание пустое. Можно заняться своими задачами.</p></div>}
+            {schedule.lessons.length ? <div className="schedule-lessons">{schedule.lessons.map((lesson) => <div key={lesson.id}><LessonCard lesson={lesson}/></div>)}</div> : <div className="schedule-state"><h3>На этот день уроков нет</h3><p>Пока расписание пустое. Можно заняться своими задачами.</p></div>}
             {!tasks.length && !schedule.lessons.length && <div className="schedule-state"><h3>Пока здесь пусто</h3><p>Когда появятся уроки и задачи, они будут отображаться здесь.</p></div>}
           </>}
         </>}
