@@ -45,7 +45,7 @@ export async function getDaySchedule(
 ): Promise<ScheduleResult> {
   void profile
   await new Promise<void>((resolve, reject) => {
-    const timeout = window.setTimeout(resolve, 180)
+    const timeout = globalThis.setTimeout(resolve, 180)
     signal?.addEventListener('abort', () => {
       window.clearTimeout(timeout)
       reject(new DOMException('Request aborted', 'AbortError'))
@@ -55,7 +55,7 @@ export async function getDaySchedule(
 
   const key = localDateKey(date)
   const weekday = date.getDay()
-  const quarter = date.getMonth() < 4 ? 3 : date.getMonth() < 8 ? 4 : 1
+  const month = date.getMonth()\n  const quarter = month >= 8 && month <= 10 ? 1 : month === 11 || month <= 1 ? 2 : month >= 2 && month <= 4 ? 3 : 4
   const base: DaySchedule = {
     date: key,
     lessons: [],
