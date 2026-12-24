@@ -7,7 +7,7 @@ import { WelcomeCarousel } from './WelcomeCarousel'
 import { GlassCard } from '../../../components/liquid-glass/glass-card'
 import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slide-to-confirm'
 import { sweepFrom, sweepPage } from '../../../components/liquid-glass/glass-sweep'
-import './RegistrationScreen.css'
+import { ScheduleDashboard } from '../../schedule/ScheduleDashboard'\nimport { getDemoProfile } from '../../schedule/schedule-api'\nimport './RegistrationScreen.css'
 import '../../../components/liquid-glass/glass-slide-to-confirm.css'
 
 interface RegistrationDraft {
@@ -177,25 +177,10 @@ export function RegistrationScreen() {
           </section>
         </>
       ) : step === 'done' ? (
-        <section className="registration-layout registration-layout--done">
-          <Brand />
-          <div className="registration-step registration-step--done" key="done">
-            <div className="registration-success-mark" aria-hidden="true">✓</div>
-            <p className="registration-eyebrow">BETA · ПРЕДВАРИТЕЛЬНАЯ РЕГИСТРАЦИЯ</p>
-            <h1>Всё готово</h1>
-            <p className="registration-description">
-              Данные заполнены. Создание профиля и загрузка расписания появятся после подключения серверной части.
-            </p>
-            <div className="registration-summary">
-              <span>{draft.firstName} {draft.lastName}</span>
-              <span>{draft.city}, школа № 12</span>
-              <span>{draft.classNumber}{draft.classLetter} класс</span>
-            </div>
-            <button className="registration-button registration-button--primary" type="button" onClick={() => { triggerLightImpact(); setStep('welcome') }}>
-              На главный экран
-            </button>
-          </div>
-        </section>
+        <ScheduleDashboard
+          profile={getDemoProfile(draft.firstName, draft.lastName, `${draft.classNumber}${draft.classLetter}`)}
+          avatarUrl={identity.avatarUrl}
+        />
       ) : (
         <section className="registration-layout" aria-label="Регистрация ученика">
           <header className="registration-header">
