@@ -38,7 +38,7 @@
 .dashboard-day:active { transform:scale(.93); }
 .dashboard-day__name { font-size:11px; font-weight:550; }
 .dashboard-day__number { display:grid; width:35px; height:35px; place-items:center; border-radius:50%; color:#355466; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; transition:background 200ms ease,box-shadow 200ms ease,color 200ms ease; }
-.dashboard-day.is-today:not(.is-selected) .dashboard-day__number { outline:1px solid rgba(58,157,196,.55); outline-offset:2px; }
+.dashboard-day.is-today .dashboard-day__number { outline:1.5px solid rgba(48,151,192,.78); outline-offset:2px; }
 .dashboard-day.is-selected { color:#278bb5; }
 .dashboard-day.is-selected .dashboard-day__number { color:#fff; background:linear-gradient(145deg,#82cde8,#55acd2); box-shadow:0 4px 11px rgba(69,163,202,.22); }
 
@@ -48,18 +48,18 @@
 .schedule-heading h2,.schedule-section-heading h2 { margin:0; color:#294555; font-size:18px; font-weight:680; letter-spacing:-.03em; }
 .schedule-notice { margin:0 0 10px; color:#91a2ac; font-size:11px; line-height:1.4; }
 .schedule-lessons { display:flex; flex-direction:column; gap:0; }
-.schedule-lesson { position:relative; overflow:hidden; padding:15px 15px 14px; border:1px solid rgba(111,166,190,.12); border-radius:18px; background:var(--dash-surface); box-shadow:0 3px 13px rgba(51,101,124,.035); animation:dashboard-soft-in 260ms ease both; }
+.schedule-lesson { position:relative; overflow:hidden; padding:12px 14px 11px; border:1px solid rgba(111,166,190,.12); border-radius:18px; background:var(--dash-surface); box-shadow:0 3px 13px rgba(51,101,124,.035); animation:dashboard-soft-in 260ms ease both; }
 .schedule-lesson::before { position:absolute; top:13px; bottom:13px; left:0; width:3px; border-radius:0 4px 4px 0; background:#9bcfe2; content:""; }
 .schedule-lesson--changed::before { background:#e8bd70; }
 .schedule-lesson--cancelled { opacity:.55; }
 .schedule-lesson__meta { display:flex; flex-wrap:wrap; align-items:center; gap:7px; color:#8499a5; font-size:11px; font-weight:500; font-variant-numeric:tabular-nums; }
 .schedule-lesson__order { color:#4b9fc0; font-weight:650; }
-.schedule-lesson h3 { margin:8px 0 0; color:#294555; font-size:15px; font-weight:680; letter-spacing:-.015em; }
+.schedule-lesson h3 { margin:6px 0 0; color:#294555; font-size:15px; font-weight:680; letter-spacing:-.015em; }
 .schedule-status { margin-left:auto; color:#b28335; font-size:10px; }
-.schedule-homework { margin-top:13px; padding-top:11px; border-top:1px solid rgba(111,166,190,.12); }
+.schedule-homework { margin-top:9px; padding-top:9px; border-top:1px solid rgba(111,166,190,.12); }
 .schedule-homework__label { display:flex; align-items:center; gap:6px; color:#6e8998; font-size:11px; font-weight:600; }
 .schedule-homework__label svg { width:14px; height:14px; }
-.schedule-homework p { margin:6px 0 0; color:#506b7a; font-size:12px; line-height:1.45; }
+.schedule-homework p { margin:5px 0 0; color:#506b7a; font-size:13px; line-height:1.42; }
 .schedule-break { display:flex; min-height:30px; align-items:center; justify-content:space-between; gap:10px; padding:0 5px; color:#91a4af; font-size:10px; }
 .schedule-break > span { display:flex; align-items:center; gap:6px; }
 .schedule-break time { color:#9aabb4; font-size:10px; font-variant-numeric:tabular-nums; }
