@@ -7,7 +7,9 @@ import { WelcomeCarousel } from './WelcomeCarousel'
 import { GlassCard } from '../../../components/liquid-glass/glass-card'
 import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slide-to-confirm'
 import { sweepFrom, sweepPage } from '../../../components/liquid-glass/glass-sweep'
-import { ScheduleDashboard } from '../../schedule/ScheduleDashboard'\nimport { getDemoProfile } from '../../schedule/schedule-api'\nimport './RegistrationScreen.css'
+import { ScheduleDashboard } from '../../schedule/ScheduleDashboard'
+import { getDemoProfile } from '../../schedule/schedule-api'
+import './RegistrationScreen.css'
 import '../../../components/liquid-glass/glass-slide-to-confirm.css'
 
 interface RegistrationDraft {
