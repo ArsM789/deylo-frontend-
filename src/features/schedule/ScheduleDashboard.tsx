@@ -8,7 +8,6 @@ type Tab = 'schedule' | 'homework' | 'profile'
 type LoadState = 'loading' | 'ready' | 'error'
 
 const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
 
 function startOfWeek(date: Date): Date {
   const result = new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -156,7 +155,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task))
   }, [])
 
-  const dateLabel = `${selectedDate.getDate()} ${MONTHS[selectedDate.getMonth()]}`
   const name = `${profile.firstName} ${profile.lastName}`.trim()
   const isToday = selectedKey === dateKey(today)
 
