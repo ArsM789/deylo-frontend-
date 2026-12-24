@@ -33,3 +33,21 @@ test('supports aborting an in-flight request', async () => {
   controller.abort()
   await assert.rejects(request, { name: 'AbortError' })
 })
+
+test('marks replacement lessons and preserves the original subject', async () => {
+  const result = await getDaySchedule(new Date(2026, 11, 25))
+  assert.equal(result.status, 'success')
+  if (result.status !== 'success') return
+  assert.equal(result.data.lessons[0].subject, 'Физкультура')
+  assert.equal(result.data.lessons[0].originalSubject, 'География')
+  assert.equal(result.data.lessons[0].status, 'changed')
+  assert.equal(result.data.lessons[3].subject, 'ОБЖ')
+  assert.equal(result.data.lessons[3].originalSubject, 'Русский язык')
+})
+
+test('returns a free-form day state', async () => {
+  const result = await getDaySchedule(new Date(2026, 11, 26))
+  assert.equal(result.status, 'holiday')
+  if (result.status !== 'holiday') return
+  assert.equal(result.data.dayType, 'free-form')
+})
