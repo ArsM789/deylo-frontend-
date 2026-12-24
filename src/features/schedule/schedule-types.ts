@@ -10,6 +10,7 @@ export interface Lesson {
   id: string
   order: number
   subject: string
+  originalSubject?: string
   startsAt: string
   endsAt: string
   room?: string
