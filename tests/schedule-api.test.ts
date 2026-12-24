@@ -13,7 +13,7 @@ test('returns demo lessons and homework for a school day', async () => {
 })
 
 test('returns a weekend state without lessons', async () => {
-  const result = await getDaySchedule(new Date(2026, 11, 26))
+  const result = await getDaySchedule(new Date(2026, 11, 27))
   assert.equal(result.status, 'holiday')
   if (result.status !== 'holiday') return
   assert.equal(result.data.dayType, 'weekend')
