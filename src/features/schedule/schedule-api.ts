@@ -1,4 +1,4 @@
-import type { DaySchedule, ScheduleResult, StudentProfile } from './schedule-types'
+import type { DaySchedule, Lesson, ScheduleResult, StudentProfile } from './schedule-types'
 
 const DEMO_PROFILE: StudentProfile = {
   firstName: 'Арсений',
@@ -8,7 +8,7 @@ const DEMO_PROFILE: StudentProfile = {
   className: '9Д',
 }
 
-const DEMO_LESSONS = [
+const DEMO_LESSONS: Lesson[] = [
   { id: 'geo', order: 1, subject: 'География', startsAt: '08:30', endsAt: '09:15', room: '402', homework: '§ 4 прочитать, устно ответить на вопросы' },
   { id: 'bio', order: 2, subject: 'Биология', startsAt: '09:25', endsAt: '10:10', room: '306', homework: 'Рис. 576, задания 59–60 выучить' },
   { id: 'lit', order: 3, subject: 'Литература', startsAt: '10:25', endsAt: '11:10', room: '304' },
