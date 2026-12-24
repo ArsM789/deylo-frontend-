@@ -69,14 +69,21 @@ export async function getDaySchedule(
   if (isHoliday(date)) {
     return { status: 'holiday', data: { ...base, dayType: 'holiday', notice: 'Новогодние каникулы. Отдыхай и набирайся сил!' } }
   }
-  if (localDateKey(date) === '2026-12-26') {\n    return { status: 'holiday', data: { ...base, dayType: 'free-form', notice: 'Свободная форма обучения. Следи за заданиями от учителей.' } }\n  }\n  if (isQuarterBreak(date)) {
+  if (localDateKey(date) === '2026-12-26') {
+    return { status: 'holiday', data: { ...base, dayType: 'free-form', notice: 'Свободная форма обучения. Следи за заданиями от учителей.' } }
+  }
+  if (isQuarterBreak(date)) {
     return { status: 'holiday', data: { ...base, dayType: 'quarter-break', notice: 'Каникулы между четвертями. Скоро начнётся новая четверть.' } }
   }
   if (weekday === 0 || weekday === 6) {
     return { status: 'holiday', data: { ...base, dayType: 'weekend', notice: 'Сегодня выходной. Уроков по расписанию нет.' } }
   }
 
-  const lessons = DEMO_LESSONS.map((lesson) => ({ ...lesson }))\n  if (localDateKey(date) === '2026-12-25') {\n    lessons[0] = { ...lessons[0], subject: 'Физкультура', originalSubject: lessons[0].subject, status: 'changed' }\n    lessons[3] = { ...lessons[3], subject: 'ОБЖ', originalSubject: lessons[3].subject, status: 'changed' }\n  }
+  const lessons = DEMO_LESSONS.map((lesson) => ({ ...lesson }))
+  if (localDateKey(date) === '2026-12-25') {
+    lessons[0] = { ...lessons[0], subject: 'Физкультура', originalSubject: lessons[0].subject, status: 'changed' }
+    lessons[3] = { ...lessons[3], subject: 'ОБЖ', originalSubject: lessons[3].subject, status: 'changed' }
+  }
   const tasks = date.getDate() % 3 === 0
     ? [{ id: 'task-reading', title: 'Подготовить сообщение по литературе', dueAt: '18:00', completed: false }]
     : []
