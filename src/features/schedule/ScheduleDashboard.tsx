@@ -122,8 +122,9 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     if (index >= 0) setVisibleWeekIndex(index)
     if (target && weekScroller.current) {
       const container = weekScroller.current
+      const targetLeft = target.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft
       container.scrollTo({
-        left: target.offsetLeft - (container.clientWidth - target.clientWidth) / 2,
+        left: targetLeft - (container.clientWidth - target.clientWidth) / 2,
         behavior: 'smooth',
       })
     }
@@ -137,7 +138,11 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     const nextIndex = Math.max(0, Math.min(weeks.length - 1, visibleWeekIndex + direction))
     const target = weekRefs.current.get(weeks[nextIndex].getTime())
     setVisibleWeekIndex(nextIndex)
-    if (target && weekScroller.current) weekScroller.current.scrollTo({ left: target.offsetLeft - (weekScroller.current.clientWidth - target.clientWidth) / 2, behavior: 'smooth' })
+    if (target && weekScroller.current) {
+      const container = weekScroller.current
+      const targetLeft = target.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft
+      container.scrollTo({ left: targetLeft - (container.clientWidth - target.clientWidth) / 2, behavior: 'smooth' })
+    }
   }, [visibleWeekIndex, weeks])
   const handleWeekScroll = useCallback(() => {
     if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current)
