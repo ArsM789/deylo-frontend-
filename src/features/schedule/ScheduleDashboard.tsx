@@ -19,6 +19,10 @@ function addDays(date: Date, amount: number): Date {
   result.setDate(result.getDate() + amount)
   return result
 }
+function parseLocalDate(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
 function dateKey(date: Date): string {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 }
@@ -45,19 +49,13 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
     <article className={`schedule-lesson${lesson.status === 'changed' ? ' schedule-lesson--changed' : ''}${lesson.status === 'cancelled' ? ' schedule-lesson--cancelled' : ''}`}>
       <div className="schedule-lesson__meta">
         <span className="schedule-lesson__order">{lesson.order} урок</span>
-        <span>{lesson.startsAt} – {lesson.endsAt}</span>
-        {lesson.room && <span>каб. {lesson.room}</span>}
-        {lesson.status === 'changed' && <span className="schedule-status">Изменено</span>}
+        {lesson.status === 'changed' && <span className="schedule-status">Замена</span>}
         {lesson.status === 'cancelled' && <span className="schedule-status">Отменён</span>}
       </div>
-      <h3>{lesson.subject}</h3>
+      <h3>{lesson.status === 'changed' && lesson.originalSubject && <span className="schedule-lesson__original">{lesson.originalSubject}</span>}{lesson.subject}</h3>
       {lesson.homework && <div className="schedule-homework"><span className="schedule-homework__label"><Icon name="book"/> Домашнее задание</span><p>{lesson.homework}</p></div>}
     </article>
   )
-}
-
-function BreakRow({ startsAt, endsAt, minutes }: { startsAt: string; endsAt: string; minutes: number }) {
-  return <div className="schedule-break"><span>↗ <span>Перемена {minutes} минут</span></span><time>{startsAt}–{endsAt}</time></div>
 }
 
 function TasksBlock({ tasks, onToggle }: { tasks: StudentTask[]; onToggle: (id: string) => void }) {
@@ -76,16 +74,17 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [activeTab, setActiveTab] = useState<Tab>('schedule')
   const [reloadToken, setReloadToken] = useState(0)
-  const [visibleWeekIndex, setVisibleWeekIndex] = useState(9)
+  const [refreshNotice, setRefreshNotice] = useState('')
+  const [visibleWeekIndex, setVisibleWeekIndex] = useState(52)
   const [tasks, setTasks] = useState<StudentTask[]>([])
   const weekScroller = useRef<HTMLDivElement>(null)
   const weekRefs = useRef(new Map<number, HTMLDivElement>())
   const requestId = useRef(0)
   const weekScrollTimer = useRef<number | null>(null)
   const selectedKey = dateKey(selectedDate)
-  const weeks = useMemo(() => Array.from({ length: 19 }, (_, index) => {
+  const weeks = useMemo(() => Array.from({ length: 105 }, (_, index) => {
     const monday = startOfWeek(today)
-    return addDays(monday, (index - 9) * 7)
+    return addDays(monday, (index - 52) * 7)
   }), [today])
 
   useEffect(() => {
@@ -94,6 +93,12 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       weekScroller.current.scrollLeft = element.offsetLeft - (weekScroller.current.clientWidth - element.clientWidth) / 2
     }
   }, [today])
+
+  useEffect(() => {
+    if (activeTab !== 'schedule') return
+    const frame = window.requestAnimationFrame(() => scrollToWeek(selectedDate, 'auto'))
+    return () => window.cancelAnimationFrame(frame)
+  }, [activeTab, scrollToWeek, selectedDate])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -135,15 +140,12 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     setSelectedDate(new Date(date.getFullYear(), date.getMonth(), date.getDate()))
   }, [])
   const moveWeek = useCallback((direction: number) => {
-    const nextIndex = Math.max(0, Math.min(weeks.length - 1, visibleWeekIndex + direction))
-    const target = weekRefs.current.get(weeks[nextIndex].getTime())
-    setVisibleWeekIndex(nextIndex)
-    if (target && weekScroller.current) {
-      const container = weekScroller.current
-      const targetLeft = target.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft
-      container.scrollTo({ left: targetLeft - (container.clientWidth - target.clientWidth) / 2, behavior: 'smooth' })
+    const nextDate = addDays(selectedDate, direction * 7)
+    if (weeks.some((week) => week.getTime() === startOfWeek(nextDate).getTime())) {
+      selectDate(nextDate)
+      scrollToWeek(nextDate)
     }
-  }, [visibleWeekIndex, weeks])
+  }, [selectedDate, weeks, selectDate, scrollToWeek])
   const handleWeekScroll = useCallback(() => {
     if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current)
     weekScrollTimer.current = window.setTimeout(() => {
@@ -158,7 +160,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
         if (distance < nearestDistance) { nearest = element; nearestDistance = distance }
       })
       if (nearest) {
-        const weekStart = new Date((nearest as HTMLDivElement).dataset.weekStart || '')
+        const weekStart = parseLocalDate((nearest as HTMLDivElement).dataset.weekStart || '')
         const nextIndex = weeks.findIndex((week) => week.getTime() === weekStart.getTime())
         if (nextIndex >= 0) setVisibleWeekIndex(nextIndex)
       }
@@ -183,7 +185,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     </header>
 
     {activeTab === 'schedule' && <section className="dashboard-calendar" aria-label="Выбор даты">
-      <div className="dashboard-calendar__top"><div><p>{selectedDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</p></div><div className="dashboard-calendar__actions"><button type="button" onClick={() => { selectDate(today); scrollToWeek(today) }} disabled={isToday && visibleWeekIndex === weeks.findIndex((week) => week.getTime() === startOfWeek(today).getTime())}>Сегодня</button><button type="button" aria-label="Предыдущая неделя" onClick={() => moveWeek(-1)}>‹</button><button type="button" aria-label="Следующая неделя" onClick={() => moveWeek(1)}>›</button></div></div>
+      <div className="dashboard-calendar__top"><div><p>{selectedDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</p></div><div className="dashboard-calendar__actions"><button type="button" onClick={() => { selectDate(today); scrollToWeek(today) }} disabled={isToday && visibleWeekIndex === weeks.findIndex((week) => week.getTime() === startOfWeek(today).getTime())}>Сегодня</button><button type="button" aria-label="Обновить расписание" onClick={() => { setLoadState('loading'); setRefreshNotice('Расписание обновлено'); setReloadToken((value) => value + 1); window.setTimeout(() => setRefreshNotice(''), 2200) }}>↻</button><button type="button" aria-label="Предыдущая неделя" onClick={() => moveWeek(-1)}>‹</button><button type="button" aria-label="Следующая неделя" onClick={() => moveWeek(1)}>›</button></div></div>
       <div className="dashboard-week" ref={weekScroller} onScroll={handleWeekScroll} aria-label="Недели">
         {weeks.map((monday) => {
           const mondayKey = monday.getTime()
@@ -205,13 +207,14 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     <section className="dashboard-content" key={activeTab}>
       {activeTab === 'schedule' ? <>
         <div className="schedule-heading"><h2>{isToday ? 'Расписание на сегодня' : 'Расписание'}</h2></div>
+        {refreshNotice && <p className="schedule-toast" role="status">{refreshNotice}</p>}
         {loadState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем расписание…</p></div>}
         {loadState === 'error' && <div className="schedule-state"><div className="schedule-state__icon">!</div><h3>Не удалось загрузить данные</h3><p>Проверь соединение и попробуй ещё раз.</p><button type="button" onClick={() => { setLoadState('loading'); setReloadToken((value) => value + 1) }}>Повторить</button></div>}
         {loadState === 'ready' && schedule && <>
           {schedule.notice && <p className="schedule-notice">{schedule.notice}</p>}
-          {schedule.dayType !== 'school' ? <div className="schedule-state schedule-state--holiday"><div className="schedule-state__icon">✦</div><h3>{schedule.dayType === 'weekend' ? 'Время отдохнуть' : schedule.dayType === 'quarter-break' ? 'Каникулы' : 'Новогодние каникулы'}</h3><p>{schedule.notice}</p></div> : <>
+          {schedule.dayType !== 'school' ? <div className="schedule-state schedule-state--holiday"><div className="schedule-state__icon">✦</div><h3>{schedule.dayType === 'weekend' ? 'Выходной' : schedule.dayType === 'free-form' ? 'Свободная форма' : schedule.dayType === 'quarter-break' ? 'Каникулы' : 'Праздничный день'}</h3><p>{schedule.notice}</p></div> : <>
             <TasksBlock tasks={tasks} onToggle={toggleTask}/>
-            {schedule.lessons.length ? <div className="schedule-lessons">{schedule.lessons.map((lesson, index) => <div key={lesson.id}><LessonCard lesson={lesson}/>{index < schedule.lessons.length - 1 && <BreakRow startsAt={lesson.endsAt} endsAt={schedule.lessons[index + 1].startsAt} minutes={10}/>}</div>)}</div> : <div className="schedule-state"><h3>На этот день уроков нет</h3><p>Пока расписание пустое. Можно заняться своими задачами.</p></div>}
+            {schedule.lessons.length ? <div className="schedule-lessons">{schedule.lessons.map((lesson, index) => <div key={lesson.id}><LessonCard lesson={lesson}/></div>)}</div> : <div className="schedule-state"><h3>На этот день уроков нет</h3><p>Пока расписание пустое. Можно заняться своими задачами.</p></div>}
             {!tasks.length && !schedule.lessons.length && <div className="schedule-state"><h3>Пока здесь пусто</h3><p>Когда появятся уроки и задачи, они будут отображаться здесь.</p></div>}
           </>}
         </>}
