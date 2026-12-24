@@ -47,7 +47,7 @@ export async function getDaySchedule(
   await new Promise<void>((resolve, reject) => {
     const timeout = globalThis.setTimeout(resolve, 180)
     signal?.addEventListener('abort', () => {
-      window.clearTimeout(timeout)
+      globalThis.clearTimeout(timeout)
       reject(new DOMException('Request aborted', 'AbortError'))
     }, { once: true })
   })
