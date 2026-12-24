@@ -28,7 +28,7 @@ export interface DaySchedule {
   date: string
   lessons: Lesson[]
   tasks: StudentTask[]
-  dayType: 'school' | 'weekend' | 'holiday' | 'quarter-break'
+  dayType: 'school' | 'weekend' | 'holiday' | 'quarter-break' | 'free-form'
   quarter: number
   academicYear: string
   notice?: string
