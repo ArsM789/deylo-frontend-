@@ -115,6 +115,19 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     return () => controller.abort()
   }, [selectedDate, profile, reloadToken])
 
+  const scrollToWeek = useCallback((date: Date) => {
+    const monday = startOfWeek(date)
+    const index = weeks.findIndex((week) => week.getTime() === monday.getTime())
+    const target = weekRefs.current.get(monday.getTime())
+    if (index >= 0) setVisibleWeekIndex(index)
+    if (target && weekScroller.current) {
+      const container = weekScroller.current
+      container.scrollTo({
+        left: target.offsetLeft - (container.clientWidth - target.clientWidth) / 2,
+        behavior: 'smooth',
+      })
+    }
+  }, [weeks])
   const selectDate = useCallback((date: Date) => {
     triggerSelectionChanged()
     setLoadState('loading')
@@ -165,7 +178,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     </header>
 
     {activeTab === 'schedule' && <section className="dashboard-calendar" aria-label="Выбор даты">
-      <div className="dashboard-calendar__top"><div><p>{selectedDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</p></div><div className="dashboard-calendar__actions"><button type="button" onClick={() => selectDate(today)} disabled={isToday}>Сегодня</button><button type="button" aria-label="Предыдущая неделя" onClick={() => moveWeek(-1)}>‹</button><button type="button" aria-label="Следующая неделя" onClick={() => moveWeek(1)}>›</button></div></div>
+      <div className="dashboard-calendar__top"><div><p>{selectedDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</p></div><div className="dashboard-calendar__actions"><button type="button" onClick={() => { selectDate(today); scrollToWeek(today) }} disabled={isToday && visibleWeekIndex === weeks.findIndex((week) => week.getTime() === startOfWeek(today).getTime())}>Сегодня</button><button type="button" aria-label="Предыдущая неделя" onClick={() => moveWeek(-1)}>‹</button><button type="button" aria-label="Следующая неделя" onClick={() => moveWeek(1)}>›</button></div></div>
       <div className="dashboard-week" ref={weekScroller} onScroll={handleWeekScroll} aria-label="Недели">
         {weeks.map((monday) => {
           const mondayKey = monday.getTime()
@@ -175,7 +188,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
               const key = dateKey(date)
               const selected = key === selectedKey
               const todayDate = key === dateKey(today)
-              return <button type="button" key={key} className={`dashboard-day${selected ? ' is-selected' : ''}${todayDate ? ' is-today' : ''}`} aria-pressed={selected} aria-label={date.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => selectDate(date)}>
+              return <button type="button" key={key} className={`dashboard-day${selected ? ' is-selected' : ''}${todayDate ? ' is-today' : ''}`} aria-pressed={selected} aria-current={todayDate ? 'date' : undefined} aria-label={date.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => selectDate(date)}>
                 <span className="dashboard-day__name">{DAY_NAMES[index]}</span><span className="dashboard-day__number">{date.getDate()}</span>
               </button>
             })}
