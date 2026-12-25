@@ -1,13 +1,9 @@
-export type RegistrationStep = 'city' | 'school' | 'student' | 'class' | 'review' | 'consent'
+export type RegistrationStep = 'school' | 'student' | 'class' | 'review' | 'consent'
 
-const STEPS: RegistrationStep[] = ['city', 'school', 'student', 'class', 'review', 'consent']
-
-export function isCityValid(value: string): boolean {
-  return value.trim().length >= 2
-}
+const STEPS: RegistrationStep[] = ['school', 'student', 'class', 'review', 'consent']
 
 export function isStudentNameValid(value: string): boolean {
-  return value.trim().length >= 2 && /^[\p{L}][\p{L}\s'-]*$/u.test(value.trim())
+  return /^[А-ЯЁа-яё]{3,}$/u.test(value)
 }
 
 export function getNextRegistrationStep(step: RegistrationStep): RegistrationStep | null {
@@ -28,7 +24,7 @@ export function isRegistrationReady(input: {
   classLetter: string
   consent: boolean
 }): boolean {
-  return isCityValid(input.city)
+  return input.city === 'Казань'
     && isStudentNameValid(input.firstName)
     && isStudentNameValid(input.lastName)
     && input.classNumber !== null

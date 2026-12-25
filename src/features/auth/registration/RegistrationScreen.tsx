@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { triggerLightImpact, triggerSelectionChanged, triggerSuccessNotification } from '../../../shared/telegram/haptics'
 import { getRegistrationIdentity } from './registration-model'
-import { getNextRegistrationStep, getPreviousRegistrationStep, isCityValid, isRegistrationReady, isStudentNameValid, type RegistrationStep } from './registration-flow'
+import { getNextRegistrationStep, getPreviousRegistrationStep, isRegistrationReady, isStudentNameValid, type RegistrationStep } from './registration-flow'
 import { WelcomeCarousel } from './WelcomeCarousel'
 import { GlassCard } from '../../../components/liquid-glass/glass-card'
 import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slide-to-confirm'
@@ -30,7 +30,7 @@ const INITIAL_DRAFT: RegistrationDraft = {
   consent: false,
 }
 
-const STEPS: RegistrationStep[] = ['city', 'school', 'student', 'class', 'review', 'consent']
+const STEPS: RegistrationStep[] = ['school', 'student', 'class', 'review', 'consent']
 const CLASS_LETTERS = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З']
 
 function Brand({ className = '' }: { className?: string }) {
@@ -41,8 +41,7 @@ export function RegistrationScreen() {
   const identity = getRegistrationIdentity()
   const [step, setStep] = useState<RegistrationStep | 'welcome' | 'done'>('welcome')
   const [draft, setDraft] = useState<RegistrationDraft>(INITIAL_DRAFT)
-  const [cityError, setCityError] = useState('')
-  const [nameError, setNameError] = useState('')
+  const [nameTouched, setNameTouched] = useState({ firstName: false, lastName: false })
   const [isLoading, setIsLoading] = useState(false)
   const transitionTimer = useRef<number | null>(null)
   const completionStarted = useRef(false)
@@ -54,7 +53,6 @@ export function RegistrationScreen() {
   const currentStepIndex = STEPS.indexOf(step as RegistrationStep)
   const progress = currentStepIndex < 0 ? 0 : ((currentStepIndex + 1) / STEPS.length) * 100
   const canContinue = useMemo(() => {
-    if (step === 'city') return isCityValid(draft.city)
     if (step === 'school') return true
     if (step === 'student') return isStudentNameValid(draft.firstName) && isStudentNameValid(draft.lastName)
     if (step === 'class') return draft.classNumber !== null && !!draft.classLetter
@@ -76,7 +74,7 @@ export function RegistrationScreen() {
   const start = () => {
     if (isLoading) return
     triggerLightImpact()
-    advance('city')
+    advance('school')
   }
 
   const goBack = () => {
@@ -86,15 +84,18 @@ export function RegistrationScreen() {
     setStep(previous ?? 'welcome')
   }
 
+  const firstNameError = nameTouched.firstName && !isStudentNameValid(draft.firstName)
+    ? 'Используй не менее 3 русских букв, без пробелов и символов.'
+    : ''
+  const lastNameError = nameTouched.lastName && !isStudentNameValid(draft.lastName)
+    ? 'Используй не менее 3 русских букв, без пробелов и символов.'
+    : ''
+
   const continueStep = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
     if (isLoading) return
-    if (step === 'city' && !isCityValid(draft.city)) {
-      setCityError('Укажи название города — не менее двух символов.')
-      return
-    }
     if (step === 'student' && (!isStudentNameValid(draft.firstName) || !isStudentNameValid(draft.lastName))) {
-      setNameError('Укажи имя и фамилию.')
+      setNameTouched({ firstName: true, lastName: true })
       return
     }
     if (step === 'class' && (!draft.classNumber || !draft.classLetter)) return
@@ -134,14 +135,8 @@ export function RegistrationScreen() {
     await work
   }
 
-  const updateCity = (city: string) => {
-    setDraft((current) => ({ ...current, city }))
-    if (cityError) setCityError('')
-  }
-
   const updateName = (field: 'firstName' | 'lastName', value: string) => {
     setDraft((current) => ({ ...current, [field]: value }))
-    if (nameError) setNameError('')
   }
 
   return (
@@ -199,33 +194,23 @@ export function RegistrationScreen() {
 
           <div className="registration-step" key={step}>
             <p className="registration-eyebrow">НАСТРОИМ DEYLO ПОД ТЕБЯ</p>
-            {step === 'city' && (
-              <>
-                <h1>В каком ты городе?</h1>
-                <p className="registration-description">Укажи город, в котором находится твоя школа.</p>
-                <form className="registration-form" onSubmit={continueStep}>
-                  <label className="registration-field">
-                    <span>Город</span>
-                    <input value={draft.city} onChange={(event) => updateCity(event.target.value)} placeholder="Например, Казань" autoComplete="address-level2" />
-                    {cityError && <small className="registration-error">{cityError}</small>}
-                  </label>
-                  <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue || isLoading}>
-                    {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
-                  </button>
-                </form>
-              </>
-            )}
-
             {step === 'school' && (
               <>
-                <h1>Твоя школа</h1>
-                <p className="registration-description">На этапе Beta Deylo работает только с одной школой.</p>
+                <h1>Где ты учишься?</h1>
+                <p className="registration-description">Пока Deylo доступен в одном городе и одной школе. Они уже выбраны для тебя.</p>
                 <GlassCard material="tinted" className="registration-school-card">
-                  <span className="registration-school-icon" aria-hidden="true">12</span>
-                  <div><strong>Школа № 12</strong><span>{draft.city}</span></div>
-                  <span className="registration-school-check" aria-label="Выбрано">✓</span>
+                  <div className="registration-school-city">
+                    <span className="registration-school-caption">ГОРОД</span>
+                    <strong>Казань</strong>
+                  </div>
+                  <div className="registration-school-divider" aria-hidden="true" />
+                  <div className="registration-school-main">
+                    <span className="registration-school-icon" aria-hidden="true">12</span>
+                    <div><strong>Школа № 12</strong><span>Республика Татарстан</span></div>
+                    <span className="registration-school-check" aria-label="Выбрано">✓</span>
+                  </div>
                 </GlassCard>
-                <p className="registration-beta-note"><span className="beta-badge">BETA</span> Пока доступна только школа № 12. Поддержку других школ добавим позже.</p>
+                <p className="registration-beta-note"><span className="beta-badge">BETA</span> Другие города и школы появятся позже.</p>
                 <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
                   {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
                 </button>
@@ -237,9 +222,17 @@ export function RegistrationScreen() {
                 <h1>Как тебя зовут?</h1>
                 <p className="registration-description">Укажи имя и фамилию, чтобы отображать их в твоём профиле.</p>
                 <form className="registration-form" onSubmit={continueStep}>
-                  <label className="registration-field"><span>Имя</span><input value={draft.firstName} onChange={(event) => updateName('firstName', event.target.value)} placeholder="Имя" autoComplete="given-name" /></label>
-                  <label className="registration-field"><span>Фамилия</span><input value={draft.lastName} onChange={(event) => updateName('lastName', event.target.value)} placeholder="Фамилия" autoComplete="family-name" /></label>
-                  {nameError && <small className="registration-error">{nameError}</small>}
+                  <label className="registration-field" htmlFor="student-first-name">
+                    <span>Имя</span>
+                    <input id="student-first-name" value={draft.firstName} onChange={(event) => updateName('firstName', event.target.value)} onBlur={() => setNameTouched((current) => ({ ...current, firstName: true }))} placeholder="Например, Арсений" autoComplete="given-name" autoCapitalize="words" spellCheck={false} maxLength={40} aria-invalid={Boolean(firstNameError)} aria-describedby={firstNameError ? 'student-first-name-error' : 'student-name-hint'} />
+                    {firstNameError && <small className="registration-error" id="student-first-name-error">{firstNameError}</small>}
+                  </label>
+                  <label className="registration-field" htmlFor="student-last-name">
+                    <span>Фамилия</span>
+                    <input id="student-last-name" value={draft.lastName} onChange={(event) => updateName('lastName', event.target.value)} onBlur={() => setNameTouched((current) => ({ ...current, lastName: true }))} placeholder="Например, Иванов" autoComplete="family-name" autoCapitalize="words" spellCheck={false} maxLength={40} aria-invalid={Boolean(lastNameError)} aria-describedby={lastNameError ? 'student-last-name-error' : 'student-name-hint'} />
+                    {lastNameError && <small className="registration-error" id="student-last-name-error">{lastNameError}</small>}
+                  </label>
+                  <small className="registration-name-hint" id="student-name-hint">Только русские буквы, от 3 символов. Без пробелов, цифр и знаков.</small>
                   <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue || isLoading}>
                     {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
                   </button>
