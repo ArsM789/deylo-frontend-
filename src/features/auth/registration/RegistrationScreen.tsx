@@ -74,7 +74,7 @@ export function RegistrationScreen() {
   const start = () => {
     if (isLoading) return
     triggerLightImpact()
-    advance('city')
+    advance('school')
   }
 
   const goBack = () => {
