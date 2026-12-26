@@ -270,3 +270,70 @@
     transition: none;
   }
 }
+
+
+/* Compact, non-interactive selectors for the current beta availability. */
+.registration-school-fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.registration-school-select {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.registration-school-select__label {
+  padding-left: 2px;
+  color: rgba(255,255,255,.72);
+  font-size: 12px;
+  font-weight: 600;
+}
+.registration-school-select__value {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 17px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 16px;
+  color: #fff;
+  background: rgba(10,15,28,.32);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.registration-school-select__chevron {
+  color: rgba(255,255,255,.52);
+  font-size: 20px;
+  line-height: 1;
+  transform: translateY(-2px);
+}
+.registration-beta-note {
+  margin-top: 15px;
+  padding-left: 2px;
+  color: rgba(255,255,255,.58);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.registration-school-fields + .registration-beta-note + .registration-button {
+  margin-top: 28px;
+}
+.registration-name-hint {
+  margin-top: -6px;
+  color: rgba(255,255,255,.62);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.registration-field input {
+  min-width: 0;
+}
+.registration-field input:focus-visible {
+  outline: 2px solid rgba(255,255,255,.88);
+  outline-offset: 3px;
+}
+@media (max-width: 380px) {
+  .registration-school-fields { gap: 10px; }
+  .registration-school-select__value { min-height: 54px; }
+}
