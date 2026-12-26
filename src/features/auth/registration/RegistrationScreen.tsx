@@ -85,10 +85,10 @@ export function RegistrationScreen() {
   }
 
   const firstNameError = nameTouched.firstName && !isStudentNameValid(draft.firstName)
-    ? 'Используй русские буквы без пробелов и знаков.'
+    ? 'Только русский язык, без пробелов и знаков.'
     : ''
   const lastNameError = nameTouched.lastName && !isStudentNameValid(draft.lastName)
-    ? 'Используй не менее 3 русских букв, без пробелов и символов.'
+    ? 'Только русский язык, без пробелов и знаков.'
     : ''
 
   const continueStep = (event?: FormEvent<HTMLFormElement>) => {
