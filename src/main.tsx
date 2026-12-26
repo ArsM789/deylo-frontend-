@@ -20,9 +20,12 @@ function syncTelegramLayout() {
   const contentSafeArea = telegram?.contentSafeAreaInset
 
   const setInset = (name: string, value: number | undefined) => {
-    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
-      rootStyle.setProperty(name, `${value}px`)
-    }
+    const safeValue =
+      typeof value === 'number' && Number.isFinite(value) && value >= 0
+        ? value
+        : 0
+
+    rootStyle.setProperty(name, `${safeValue}px`)
   }
 
   setInset('--tg-safe-area-inset-top', safeArea?.top)
@@ -42,6 +45,11 @@ telegram?.onEvent?.('safeAreaChanged', syncTelegramLayout)
 telegram?.onEvent?.('contentSafeAreaChanged', syncTelegramLayout)
 telegram?.onEvent?.('fullscreenChanged', syncTelegramLayout)
 window.addEventListener('resize', syncTelegramLayout)
+window.addEventListener('pageshow', syncTelegramLayout)
+
+// Telegram may publish the first stable insets after ready()/expand() completes.
+window.requestAnimationFrame(syncTelegramLayout)
+window.setTimeout(syncTelegramLayout, 250)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
