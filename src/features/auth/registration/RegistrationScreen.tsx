@@ -85,10 +85,10 @@ export function RegistrationScreen() {
   }
 
   const firstNameError = nameTouched.firstName && !isStudentNameValid(draft.firstName)
-    ? 'Используй не менее 3 русских букв, без пробелов и символов.'
+    ? 'Только русский язык, без пробелов и знаков.'
     : ''
   const lastNameError = nameTouched.lastName && !isStudentNameValid(draft.lastName)
-    ? 'Используй не менее 3 русских букв, без пробелов и символов.'
+    ? 'Только русский язык, без пробелов и знаков.'
     : ''
 
   const continueStep = (event?: FormEvent<HTMLFormElement>) => {
@@ -197,20 +197,22 @@ export function RegistrationScreen() {
             {step === 'school' && (
               <>
                 <h1>Где ты учишься?</h1>
-                <p className="registration-description">Пока Deylo доступен в одном городе и одной школе. Они уже выбраны для тебя.</p>
-                <GlassCard material="tinted" className="registration-school-card">
-                  <div className="registration-school-city">
-                    <span className="registration-school-caption">ГОРОД</span>
-                    <strong>Казань</strong>
+                <p className="registration-description">Укажи город и школу, в которых учишься.</p>
+                <div className="registration-school-fields" aria-label="Доступные город и школа">
+                  <div className="registration-school-select">
+                    <span className="registration-school-select__label">Город</span>
+                    <div className="registration-school-select__value" aria-disabled="true">
+                      <span>Казань</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
+                    </div>
                   </div>
-                  <div className="registration-school-divider" aria-hidden="true" />
-                  <div className="registration-school-main">
-                    <span className="registration-school-icon" aria-hidden="true">12</span>
-                    <div><strong>Школа № 12</strong><span>Республика Татарстан</span></div>
-                    <span className="registration-school-check" aria-label="Выбрано">✓</span>
+                  <div className="registration-school-select">
+                    <span className="registration-school-select__label">Школа</span>
+                    <div className="registration-school-select__value" aria-disabled="true">
+                      <span>Школа № 12</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
+                    </div>
                   </div>
-                </GlassCard>
-                <p className="registration-beta-note"><span className="beta-badge">BETA</span> Другие города и школы появятся позже.</p>
+                </div>
+                <p className="registration-beta-note">Пока доступна только школа № 12 в Казани.</p>
                 <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
                   {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
                 </button>
@@ -232,7 +234,7 @@ export function RegistrationScreen() {
                     <input id="student-last-name" value={draft.lastName} onChange={(event) => updateName('lastName', event.target.value)} onBlur={() => setNameTouched((current) => ({ ...current, lastName: true }))} placeholder="Например, Иванов" autoComplete="family-name" autoCapitalize="words" spellCheck={false} maxLength={40} aria-invalid={Boolean(lastNameError)} aria-describedby={lastNameError ? 'student-last-name-error' : 'student-name-hint'} />
                     {lastNameError && <small className="registration-error" id="student-last-name-error">{lastNameError}</small>}
                   </label>
-                  <small className="registration-name-hint" id="student-name-hint">Только русские буквы, от 3 символов. Без пробелов, цифр и знаков.</small>
+                  <small className="registration-name-hint" id="student-name-hint">Имя и фамилия — на русском языке, без лишних пробелов.</small>
                   <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue || isLoading}>
                     {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
                   </button>
