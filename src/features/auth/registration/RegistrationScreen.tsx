@@ -9,7 +9,7 @@ import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slid
 import { sweepFrom, sweepPage } from '../../../components/liquid-glass/glass-sweep'
 import { ScheduleDashboard } from '../../schedule/ScheduleDashboard'
 import { createStudentProfile } from '../../schedule/schedule-api'
-import { deyloApi, getTelegramInitData, setAccessToken, type School, type SchoolClass } from '../../../shared/api/client'
+import { deyloApi, getTelegramInitData, isMockMode, setAccessToken, type School, type SchoolClass } from '../../../shared/api/client'
 import './RegistrationScreen.css'
 import '../../../components/liquid-glass/glass-slide-to-confirm.css'
 
@@ -80,7 +80,7 @@ export function RegistrationScreen() {
     setIsLoading(true)
     setApiError('')
     try {
-      const initData = getTelegramInitData()
+      const initData = isMockMode() ? 'local-demo-init-data' : getTelegramInitData()
       if (!initData) throw new Error('Открой Deylo из Telegram, чтобы войти в свой профиль.')
       const auth = await deyloApi.authenticate(initData)
       setAccessToken(auth.access_token)

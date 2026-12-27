@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ApiError, configureApiBaseUrl, deyloApi, setAccessToken } from '../src/shared/api/client.ts'
+import { ApiError, configureApiBaseUrl, deyloApi, isMockMode, setAccessToken } from '../src/shared/api/client.ts'
 
 const originalFetch = globalThis.fetch
 
@@ -40,9 +40,9 @@ test('non-idempotent POST requests are not automatically retried', async () => {
   assert.equal(calls, 1)
 })
 
-test('invalid API configuration fails with a clear error', () => {
+test('missing API URL activates local mock mode', () => {
   configureApiBaseUrl('')
-  return assert.rejects(deyloApi.schools(), /API Deylo не настроен/)
+  assert.equal(isMockMode(), true)
 })
 
 test.after(() => {

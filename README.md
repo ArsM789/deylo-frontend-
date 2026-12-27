@@ -2,26 +2,39 @@
 
 React + TypeScript + Vite frontend for the Deylo Telegram Mini App.
 
-## API connection
+## Local testing without a server
 
-The frontend talks only to the Deylo FastAPI backend. It does not connect to SQLite directly and does not contain a production demo-data fallback.
-
-Set `VITE_DEYLO_API_URL` to the backend origin (without a trailing slash):
+No backend is required for local testing. If `VITE_DEYLO_API_URL` is empty or absent, the app automatically uses the built-in in-memory demo API.
 
 ```bash
-cp .env.example .env.local
-# Set VITE_DEYLO_API_URL to the API origin
 npm install
 npm run dev
 ```
 
-For Telegram Mini App authentication, open the app from Telegram. The frontend sends the raw `Telegram.WebApp.initData` to `POST /api/v1/auth/telegram`. The backend validates its signature and age, then returns a short-lived-in-memory bearer session. The token is not written to localStorage or sessionStorage.
+If you previously copied an old `.env.example` into `.env.local`, remove the `VITE_DEYLO_API_URL=http://127.0.0.1:8000` line or leave the value empty. Otherwise the app will try to contact that server.
 
-The frontend uses the API routes documented in the backend repository's `docs/miniapp-api.md`: authentication, schools/classes, registration, schedule, homework, personal tasks, grades and sync status. GET requests have a 12-second timeout and up to three attempts for network errors, HTTP 408/429 and 5xx responses. Mutating requests are not automatically retried to avoid duplicate writes.
+The demo API supports registration and local task/homework completion. Its data resets when the page is fully reloaded.
 
-## Local demo data
+## Demo scenarios
 
-Use an isolated development database in the backend. Follow `docs/miniapp-api.md` in `ArsM789/ATM-summary-bot` to seed a demo student, school, class, timetable, homework and grades. Do not point the demo seeder at production data.
+Use the calendar to inspect these dates:
+
+- **28 Dec 2026** — ordinary school day.
+- **29 Dec 2026** — physics test.
+- **30 Dec 2026** — two lesson replacements.
+- **31 Dec 2026** — free-form day.
+- **1 Jan 2027** — holiday.
+- **4–10 Jan 2027** — winter break.
+- **12 Jan 2027** — one cancelled lesson.
+- **13 Jan 2027** — empty schedule.
+
+The Profile tab also contains demo grades and sync states: success, running, error, unavailable and idle.
+
+## Real API
+
+To switch to the real FastAPI backend, set `VITE_DEYLO_API_URL` to its public HTTPS origin (without a trailing slash). The existing typed API client, Telegram initData authentication, bearer session, retries and API routes remain in place. The frontend does not connect to SQLite directly.
+
+For Telegram authentication, open the Mini App from Telegram. The frontend sends raw `Telegram.WebApp.initData` to `POST /api/v1/auth/telegram`. The backend validates it and returns a short-lived in-memory bearer session.
 
 ## Validation
 
@@ -30,5 +43,3 @@ npm test
 npm run lint
 npm run build
 ```
-
-A deployed HTTPS API origin is required for end-to-end testing from GitHub Pages and Telegram. Localhost is supported only during local development.
