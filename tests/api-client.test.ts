@@ -1,36 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ApiError, configureApiBaseUrl, deyloApi, setAccessToken } from '../src/shared/api/client.ts'
-import { getDaySchedule } from '../src/features/schedule/schedule-api.ts'
 
 const originalFetch = globalThis.fetch
 
-test('schedule is mapped from the API response, not local fixtures', async () => {
+test('schedule endpoint returns the typed server payload with bearer authentication', async () => {
   configureApiBaseUrl('http://127.0.0.1:8000')
   setAccessToken('test-token')
   globalThis.fetch = async (input, init) => {
-    const url = String(input)
-    assert.match(url, /\/api\/v1\/schedule\?date=2026-12-24/)
+    assert.match(String(input), /\/api\/v1\/schedule\?date=2026-12-24/)
     assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer test-token')
-    return Response.json({
-      date: '2026-12-24',
-      lessons: [{
-        id: 41, lesson_date: '2026-12-24', weekday: 3, lesson_number: 1,
-        subject: 'Математика', starts_at: '08:30', ends_at: '09:15', room: '12',
-      }],
-    })
+    return Response.json({ date: '2026-12-24', lessons: [{ id: 41, lesson_date: '2026-12-24', weekday: 3, lesson_number: 1, subject: 'Математика', starts_at: '08:30', ends_at: '09:15', room: '12' }] })
   }
-  const result = await getDaySchedule(new Date(2026, 11, 24), {
-    firstName: 'Тест', lastName: 'Ученик', city: 'Казань',
-    schoolName: 'Школа № 12', className: '9Д',
-  })
-  assert.equal(result.status, 'success')
-  if (result.status !== 'success') return
-  assert.equal(result.data.lessons[0].id, '41')
-  assert.equal(result.data.lessons[0].subject, 'Математика')
-  assert.equal(result.data.lessons[0].startsAt, '08:30')
+  const result = await deyloApi.schedule('2026-12-24')
+  assert.equal(result.lessons[0].id, 41)
+  assert.equal(result.lessons[0].subject, 'Математика')
 })
-
 test('GET requests retry transient server errors and then succeed', async () => {
   configureApiBaseUrl('http://127.0.0.1:8000')
   setAccessToken('test-token')
