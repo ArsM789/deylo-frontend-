@@ -42,7 +42,7 @@ test('non-idempotent POST requests are not automatically retried', async () => {
 
 test('invalid API configuration fails with a clear error', () => {
   configureApiBaseUrl('')
-  assert.throws(() => deyloApi.schools(), /API Deylo не настроен/)
+  return assert.rejects(deyloApi.schools(), /API Deylo не настроен/)
 })
 
 test.after(() => {
