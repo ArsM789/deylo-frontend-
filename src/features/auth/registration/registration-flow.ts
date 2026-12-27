@@ -3,7 +3,7 @@ export type RegistrationStep = 'school' | 'student' | 'class' | 'review' | 'cons
 const STEPS: RegistrationStep[] = ['school', 'student', 'class', 'review', 'consent']
 
 export function isStudentNameValid(value: string): boolean {
-  return /^[А-ЯЁа-яё]{3,}$/u.test(value)
+  return /^[А-ЯЁа-яё]{3,}$/u.test(value.trim())
 }
 
 export function getNextRegistrationStep(step: RegistrationStep): RegistrationStep | null {
