@@ -118,7 +118,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [activeTab, setActiveTab] = useState<Tab>('schedule')
   const [reloadToken, setReloadToken] = useState(0)
-  const [refreshNotice, setRefreshNotice] = useState('')
   const [visibleWeekIndex, setVisibleWeekIndex] = useState(52)
   const [tasks, setTasks] = useState<StudentTask[]>([])
   const [homework, setHomework] = useState<HomeworkItem[]>([])
@@ -297,7 +296,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
     <section className="dashboard-content" key={activeTab}>
       {activeTab === 'schedule' ? <>
         <div className="schedule-heading"><h2>{isToday ? 'Расписание на сегодня' : 'Расписание'}</h2></div>
-        {refreshNotice && <p className="schedule-toast" role="status">{refreshNotice}</p>}
         {taskError && <p className="schedule-notice" role="alert">{taskError}</p>}
         {loadState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем расписание…</p></div>}
         {loadState === 'error' && <div className="schedule-state"><div className="schedule-state__icon">!</div><h3>Не удалось загрузить данные</h3><p>Проверь соединение и попробуй ещё раз.</p><button type="button" onClick={() => { setLoadState('loading'); setReloadToken((value) => value + 1) }}>Повторить</button></div>}
@@ -341,7 +339,9 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
         </>}
       </section>}
 
-    {showOnboarding && <Onboarding onComplete={() => setShowOnboarding(false)}/>}
+    </section>
+
+    {showOnboarding && <Onboarding onComplete={() => setShowOnboarding(false)}/>
 
     <nav className="dashboard-tabbar" aria-label="Основная навигация">
       {([{ id: 'schedule', label: 'Расписание', icon: 'calendar' }, { id: 'homework', label: 'Домашка', icon: 'book' }, { id: 'profile', label: 'Профиль', icon: 'user' }] as const).map((item) => <button type="button" key={item.id} className={`dashboard-tab${activeTab === item.id ? ' is-active' : ''}`} aria-current={activeTab === item.id ? 'page' : undefined} onClick={() => { if (activeTab !== item.id) { triggerSelectionChanged(); setActiveTab(item.id) } }}><span className="dashboard-tab__icon"><Icon name={item.icon}/></span><span>{item.label}</span></button>)}
