@@ -105,7 +105,7 @@ function Onboarding({ onComplete }: { onComplete: () => void }) {
         <h1 id="onboarding-title">{current.title}</h1>
         <p id="onboarding-description">{current.description}</p>
       </div>
-      <div className="onboarding-footer"><div className="onboarding-dots" aria-hidden="true">{ONBOARDING_PAGES.map((item, index) => <span key={item.title} className={index === page ? 'is-active' : ''}/>)}</div><button type="button" className="onboarding-next" onClick={() => page === ONBOARDING_PAGES.length - 1 ? finish() : setPage((value) => value + 1)}>{page === ONBOARDING_PAGES.length - 1 ? 'Начать пользоваться' : 'Далее'}<span aria-hidden="true">→</span></button></div>
+      <div className="onboarding-footer"><div className="onboarding-dots" aria-hidden="true">{ONBOARDING_PAGES.map((item, index) => <span key={item.title} className={index === page ? 'is-active' : ''}/>)}</div><button type="button" className="onboarding-next" onClick={() => page === ONBOARDING_PAGES.length - 1 ? finish() : setPage((value) => value + 1)}>{page === ONBOARDING_PAGES.length - 1 ? 'Начать пользоваться' : 'Далее'}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
     </div>
   )
 }
