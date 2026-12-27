@@ -116,18 +116,23 @@ export function RegistrationScreen() {
   }
 
   const firstNameError = nameTouched.firstName && !isStudentNameValid(draft.firstName)
-    ? 'Только русский язык, без пробелов и знаков.'
+    ? 'Введите имя кириллицей (минимум 3 буквы).'
     : ''
   const lastNameError = nameTouched.lastName && !isStudentNameValid(draft.lastName)
-    ? 'Только русский язык, без пробелов и знаков.'
+    ? 'Введите фамилию кириллицей (минимум 3 буквы).'
     : ''
 
   const continueStep = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
     if (isLoading) return
-    if (step === 'student' && (!isStudentNameValid(draft.firstName) || !isStudentNameValid(draft.lastName))) {
-      setNameTouched({ firstName: true, lastName: true })
-      return
+    if (step === 'student') {
+      const firstName = draft.firstName.trim()
+      const lastName = draft.lastName.trim()
+      if (!isStudentNameValid(firstName) || !isStudentNameValid(lastName)) {
+        setNameTouched({ firstName: true, lastName: true })
+        return
+      }
+      setDraft((current) => ({ ...current, firstName, lastName }))
     }
     if (step === 'class' && (!draft.classNumber || !draft.classLetter)) return
     if (step === 'consent' && !draft.consent) return
@@ -213,7 +218,7 @@ export function RegistrationScreen() {
               {apiError && <p className="registration-error" role="alert">{apiError}</p>}
               <div className="welcome-actions">
                 <button className="welcome-button welcome-button--primary" type="button" onClick={start} disabled={isLoading}>
-                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Подготавливаем…</> : <>Начать <span aria-hidden="true">→</span></>}
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Подготавливаем…</> : <>Начать <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>}
                 </button>
                 <p className="welcome-privacy">Регистрация займёт около минуты. Пароль и номер телефона не нужны.</p>
               </div>
@@ -229,7 +234,7 @@ export function RegistrationScreen() {
         <section className="registration-layout" aria-label="Регистрация ученика">
           <header className="registration-header">
             <button className="registration-back" type="button" onClick={goBack} aria-label="Назад" disabled={isLoading}>
-              <span aria-hidden="true">←</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <Brand />
             <span className="registration-counter">{currentStepIndex + 1} / {STEPS.length}</span>
@@ -250,19 +255,19 @@ export function RegistrationScreen() {
                   <div className="registration-school-select">
                     <span className="registration-school-select__label">Город</span>
                     <div className="registration-school-select__value" aria-disabled="true">
-                      <span>{selectedSchool?.city ?? 'Казань'}</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
+                      <span>{selectedSchool?.city ?? 'Казань'}</span><svg className="registration-school-select__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </div>
                   </div>
                   <div className="registration-school-select">
                     <span className="registration-school-select__label">Школа</span>
                     <div className="registration-school-select__value" aria-disabled="true">
-                      <span>{selectedSchool?.name.replace(/^DEMO\s*[—-]\s*/u, '') ?? 'Школа № 12'}</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
+                      <span>{selectedSchool?.name.replace(/^DEMO\s*[—-]\s*/u, '') ?? 'Школа № 12'}</span><svg className="registration-school-select__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </div>
                   </div>
                 </div>
                 <p className="registration-beta-note">Данные школы загружены из Deylo API.</p>
                 <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
-                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>}
                 </button>
               </>
             )}
@@ -284,7 +289,7 @@ export function RegistrationScreen() {
                   </label>
                   <small className="registration-name-hint" id="student-name-hint">Имя и фамилия — на русском языке, без лишних пробелов.</small>
                   <button className="registration-button registration-button--primary" type="submit" disabled={!canContinue || isLoading}>
-                    {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
+                    {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>}
                   </button>
                 </form>
               </>
@@ -305,7 +310,7 @@ export function RegistrationScreen() {
                   {[...new Set(availableClasses.filter((item) => item.grade === draft.classNumber).map((item) => item.letter))].sort().map((letter) => <button className={`letter-option${draft.classLetter === letter ? ' is-selected' : ''}`} key={letter} type="button" aria-pressed={draft.classLetter === letter} onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classLetter: letter })) }}>{letter}</button>)}
                 </div>
                 <button className="registration-button registration-button--primary" type="button" disabled={!canContinue || isLoading} onClick={() => continueStep()}>
-                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>}
                 </button>
               </>
             )}
@@ -321,7 +326,7 @@ export function RegistrationScreen() {
                   <div className="registration-review-row"><span>Класс</span><strong>{draft.classNumber}{draft.classLetter}</strong></div>
                 </GlassCard>
                 <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
-                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Всё верно <span aria-hidden="true">→</span></>}
+                  {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Всё верно <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>}
                 </button>
               </>
             )}
