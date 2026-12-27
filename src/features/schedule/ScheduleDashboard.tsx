@@ -68,6 +68,45 @@ function TasksBlock({ tasks, onToggle }: { tasks: StudentTask[]; onToggle: (id: 
   </section>
 }
 
+const ONBOARDING_STORAGE_KEY = 'deylo:onboarding:v1'
+
+const ONBOARDING_PAGES = [
+  { icon: 'calendar', eyebrow: 'ТВОЙ ШКОЛЬНЫЙ ДЕНЬ', title: 'Расписание всегда под рукой', description: 'Смотри уроки на сегодня и всю неделю. Замены и изменения будут отображаться прямо в расписании.', accent: 'blue' },
+  { icon: 'book', eyebrow: 'БЕЗ ЗАБЫТЫХ ЗАДАНИЙ', title: 'Домашка и задачи в одном месте', description: 'Проверяй задания, отмечай выполненное и следи за личными делами и сроками.', accent: 'violet' },
+  { icon: 'spark', eyebrow: 'ВСЁ В ОДНОМ DEYLO', title: 'Важное — без лишнего шума', description: 'Оценки, обновления и школьные события собраны в одном понятном пространстве.', accent: 'cyan' },
+] as const
+
+function OnboardingIcon({ name }: { name: (typeof ONBOARDING_PAGES)[number]['icon'] }) {
+  const common = { width: 31, height: 31, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const }
+  if (name === 'calendar') return <svg {...common}><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h3M8 16h6"/></svg>
+  if (name === 'book') return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 8h8M8 12h6"/></svg>
+  return <svg {...common}><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg>
+}
+
+function Onboarding({ onComplete }: { onComplete: () => void }) {
+  const [page, setPage] = useState(0)
+  const current = ONBOARDING_PAGES[page]
+  const finish = () => {
+    try { window.localStorage.setItem(ONBOARDING_STORAGE_KEY, 'done') } catch { /* Storage can be disabled in embedded browsers. */ }
+    onComplete()
+  }
+  return (
+    <div className={`onboarding-overlay onboarding-overlay--${current.accent}`} role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-description">
+      <div className="onboarding-glow" aria-hidden="true" />
+      <div className="onboarding-topline"><span className="onboarding-brand">Deylo <span>BETA</span></span><button type="button" className="onboarding-skip" onClick={finish}>Пропустить</button></div>
+      <div className="onboarding-progress" aria-label={`Экран ${page + 1} из ${ONBOARDING_PAGES.length}`}>{ONBOARDING_PAGES.map((item, index) => <span key={item.title} className={index <= page ? 'is-filled' : ''} />)}</div>
+      <div className="onboarding-content" key={current.title}>
+        <div className="onboarding-art" aria-hidden="true"><div className="onboarding-art__halo"/><div className="onboarding-art__icon"><OnboardingIcon name={current.icon}/></div><span className="onboarding-art__spark onboarding-art__spark--one"/><span className="onboarding-art__spark onboarding-art__spark--two"/></div>
+        <p className="onboarding-eyebrow">{current.eyebrow}</p>
+        <h1 id="onboarding-title">{current.title}</h1>
+        <p id="onboarding-description">{current.description}</p>
+      </div>
+      <div className="onboarding-footer"><div className="onboarding-dots" aria-hidden="true">{ONBOARDING_PAGES.map((item, index) => <span key={item.title} className={index === page ? 'is-active' : ''}/>)}</div><button type="button" className="onboarding-next" onClick={() => page === ONBOARDING_PAGES.length - 1 ? finish() : setPage((value) => value + 1)}>{page === ONBOARDING_PAGES.length - 1 ? 'Начать пользоваться' : 'Далее'}<span aria-hidden="true">→</span></button></div>
+    </div>
+  )
+}
+
+
 export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProfile; avatarUrl: string | null }) {
   const today = useMemo(() => new Date(), [])
   const [selectedDate, setSelectedDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()))
@@ -84,6 +123,9 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   const [syncItems, setSyncItems] = useState<SyncItem[]>([])
   const [profileState, setProfileState] = useState<LoadState>('loading')
   const [taskError, setTaskError] = useState('')
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try { return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) !== 'done' } catch { return true }
+  })
   const weekScroller = useRef<HTMLDivElement>(null)
   const weekRefs = useRef(new Map<number, HTMLDivElement>())
   const requestId = useRef(0)
@@ -266,8 +308,12 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       </> : activeTab === 'homework' ? <section className="dashboard-homework"><div className="schedule-heading"><h2>Домашние задания</h2></div>{homeworkState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем задания…</p></div>}{homeworkState === 'error' && <div className="schedule-state"><h3>Не удалось загрузить задания</h3><button type="button" onClick={() => setReloadToken((value) => value + 1)}>Повторить</button></div>}{homeworkState === 'ready' && (homework.length ? homework.map((item) => <article className="schedule-lesson" key={item.id}><div className="schedule-lesson__meta"><span className="schedule-lesson__order">{item.subject}</span><span className="schedule-status">{item.status === 'completed' ? 'Выполнено' : 'К выполнению'}</span></div><p>{item.description}</p>{item.due_date && <time>До {new Date(item.due_date + 'T00:00:00').toLocaleDateString('ru-RU')}</time>}<button type="button" onClick={async () => { const status = item.status === 'completed' ? 'pending' : 'completed'; try { const updated = await deyloApi.setHomeworkStatus(item.id, status); setHomework((current) => current.map((entry) => entry.id === item.id ? updated : entry)) } catch { setTaskError('Не удалось обновить статус домашнего задания.') } }}>{item.status === 'completed' ? 'Вернуть в активные' : 'Отметить выполненным'}</button></article>) : <div className="schedule-state"><h3>Домашних заданий пока нет</h3></div>)}</section> : <section className="dashboard-profile"><div className="schedule-heading"><h2>Профиль</h2></div><div className="schedule-lesson"><strong>{name}</strong><p>{profile.city} · {profile.schoolName} · {profile.className}</p></div>{profileState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем профиль…</p></div>}{profileState === 'error' && <div className="schedule-state"><p>Не удалось загрузить оценки и статус синхронизации.</p><button type="button" onClick={() => setReloadToken((value) => value + 1)}>Повторить</button></div>}{profileState === 'ready' && <><div className="schedule-section-heading"><h2>Последние оценки</h2></div>{grades.length ? grades.map((grade) => <article className="schedule-lesson" key={grade.id}><div className="schedule-lesson__meta"><span className="schedule-lesson__order">{grade.subject}</span><strong>{grade.value}</strong></div><p>{grade.assessment_type || 'Оценка'} · {new Date(grade.grade_date + 'T00:00:00').toLocaleDateString('ru-RU')}</p></article>) : <p className="schedule-notice">Оценок пока нет.</p>}<div className="schedule-section-heading"><h2>Синхронизация данных</h2></div>{syncItems.map((item) => <div className="schedule-lesson" key={item.entity_type}><div className="schedule-lesson__meta"><span className="schedule-lesson__order">{({ profile: 'Профиль', schedule: 'Расписание', homework: 'Домашние задания', grades: 'Оценки' } as Record<string, string>)[item.entity_type] ?? item.entity_type}</span><span className="schedule-status">{item.status === 'success' ? 'Готово' : item.status === 'running' ? 'Обновляется' : item.status === 'error' ? 'Ошибка' : 'Нет данных'}</span></div>{item.last_synced_at && <p>Обновлено: {new Date(item.last_synced_at).toLocaleString('ru-RU')}</p>}{item.last_error && <p role="alert">{item.last_error}</p>}</div>)}</>}</section>}
     </section>
 
+    {showOnboarding && <Onboarding onComplete={() => setShowOnboarding(false)}/>}
+
     <nav className="dashboard-tabbar" aria-label="Основная навигация">
       {([{ id: 'schedule', label: 'Расписание', icon: 'calendar' }, { id: 'homework', label: 'Домашка', icon: 'book' }, { id: 'profile', label: 'Профиль', icon: 'user' }] as const).map((item) => <button type="button" key={item.id} className={`dashboard-tab${activeTab === item.id ? ' is-active' : ''}`} aria-current={activeTab === item.id ? 'page' : undefined} onClick={() => { if (activeTab !== item.id) { triggerSelectionChanged(); setActiveTab(item.id) } }}><span className="dashboard-tab__icon"><Icon name={item.icon}/></span><span>{item.label}</span></button>)}
     </nav>
   </main>
 }
+
+
