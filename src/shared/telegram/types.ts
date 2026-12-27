@@ -19,11 +19,16 @@ export type TelegramWebAppEvent =
   | 'safeAreaChanged'
   | 'contentSafeAreaChanged'
   | 'fullscreenChanged'
+  | 'fullscreenFailed'
 
 export interface TelegramWebApp {
   ready?: () => void
   expand?: () => void
+  requestSafeArea?: () => void
+  requestContentSafeArea?: () => void
+  isFullscreen?: boolean
   viewportStableHeight?: number
+  viewportHeight?: number
   safeAreaInset?: TelegramSafeAreaInset
   contentSafeAreaInset?: TelegramSafeAreaInset
   initDataUnsafe?: {

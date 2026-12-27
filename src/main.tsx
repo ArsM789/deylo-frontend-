@@ -8,9 +8,16 @@ const rootStyle = document.documentElement.style
 
 telegram?.ready?.()
 telegram?.expand?.()
+try {
+  telegram?.requestSafeArea?.()
+  telegram?.requestContentSafeArea?.()
+} catch {
+  // Older Telegram clients may not expose safe-area request methods.
+}
 
 function syncTelegramLayout() {
   const stableHeight = telegram?.viewportStableHeight
+  rootStyle.setProperty('--tg-fullscreen-top-fallback', telegram?.isFullscreen ? '160px' : '0px')
 
   if (stableHeight && stableHeight > 0) {
     rootStyle.setProperty('--tg-viewport-stable-height', `${stableHeight}px`)
@@ -46,10 +53,20 @@ telegram?.onEvent?.('contentSafeAreaChanged', syncTelegramLayout)
 telegram?.onEvent?.('fullscreenChanged', syncTelegramLayout)
 window.addEventListener('resize', syncTelegramLayout)
 window.addEventListener('pageshow', syncTelegramLayout)
+window.addEventListener('orientationchange', syncTelegramLayout)
 
 // Telegram may publish the first stable insets after ready()/expand() completes.
 window.requestAnimationFrame(syncTelegramLayout)
 window.setTimeout(syncTelegramLayout, 250)
+window.setTimeout(() => {
+  try {
+    telegram?.requestSafeArea?.()
+    telegram?.requestContentSafeArea?.()
+  } catch {
+    // Insets still fall back to CSS safe areas and the fullscreen top reserve.
+  }
+  syncTelegramLayout()
+}, 800)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
