@@ -195,7 +195,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   useEffect(() => {
     if (activeTab !== 'homework') return
     const controller = new AbortController()
-    setHomeworkState('loading')
     deyloApi.homework(controller.signal).then((result) => {
       setHomework(result.items)
       setHomeworkState('ready')
@@ -209,7 +208,6 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   useEffect(() => {
     if (activeTab !== 'profile') return
     const controller = new AbortController()
-    setProfileState('loading')
     Promise.all([deyloApi.grades(controller.signal), deyloApi.syncStatus(controller.signal)]).then(([gradePage, sync]) => {
       setGrades(gradePage.items)
       setSyncItems(sync.items)

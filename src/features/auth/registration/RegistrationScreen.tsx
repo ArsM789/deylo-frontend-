@@ -222,7 +222,7 @@ export function RegistrationScreen() {
         </>
       ) : step === 'done' ? (
         <ScheduleDashboard
-          profile={getDemoProfile(draft.firstName, draft.lastName, `${draft.classNumber}${draft.classLetter}`)}
+          profile={createStudentProfile(draft.firstName, draft.lastName, `${draft.classNumber}${draft.classLetter}`)}
           avatarUrl={identity.avatarUrl}
         />
       ) : (
