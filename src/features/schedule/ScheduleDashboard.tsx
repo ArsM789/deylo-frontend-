@@ -341,7 +341,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
 
     </section>
 
-    {showOnboarding && <Onboarding onComplete={() => setShowOnboarding(false)}/>
+    {showOnboarding && <Onboarding onComplete={() => setShowOnboarding(false)}/>}
 
     <nav className="dashboard-tabbar" aria-label="Основная навигация">
       {([{ id: 'schedule', label: 'Расписание', icon: 'calendar' }, { id: 'homework', label: 'Домашка', icon: 'book' }, { id: 'profile', label: 'Профиль', icon: 'user' }] as const).map((item) => <button type="button" key={item.id} className={`dashboard-tab${activeTab === item.id ? ' is-active' : ''}`} aria-current={activeTab === item.id ? 'page' : undefined} onClick={() => { if (activeTab !== item.id) { triggerSelectionChanged(); setActiveTab(item.id) } }}><span className="dashboard-tab__icon"><Icon name={item.icon}/></span><span>{item.label}</span></button>)}
