@@ -1,75 +1,34 @@
-# React + TypeScript + Vite
+# Deylo Mini App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite frontend for the Deylo Telegram Mini App.
 
-Currently, two official plugins are available:
+## API connection
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The frontend talks only to the Deylo FastAPI backend. It does not connect to SQLite directly and does not contain a production demo-data fallback.
 
-## React Compiler
+Set `VITE_DEYLO_API_URL` to the backend origin (without a trailing slash):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cp .env.example .env.local
+# Set VITE_DEYLO_API_URL to the API origin
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+For Telegram Mini App authentication, open the app from Telegram. The frontend sends the raw `Telegram.WebApp.initData` to `POST /api/v1/auth/telegram`. The backend validates its signature and age, then returns a short-lived-in-memory bearer session. The token is not written to localStorage or sessionStorage.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The frontend uses the API routes documented in the backend repository's `docs/miniapp-api.md`: authentication, schools/classes, registration, schedule, homework, personal tasks, grades and sync status. GET requests have a 12-second timeout and up to three attempts for network errors, HTTP 408/429 and 5xx responses. Mutating requests are not automatically retried to avoid duplicate writes.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Local demo data
 
+Use an isolated development database in the backend. Follow `docs/miniapp-api.md` in `ArsM789/ATM-summary-bot` to seed a demo student, school, class, timetable, homework and grades. Do not point the demo seeder at production data.
+
+## Validation
+
+```bash
+npm test
+npm run lint
+npm run build
 ```
+
+A deployed HTTPS API origin is required for end-to-end testing from GitHub Pages and Telegram. Localhost is supported only during local development.
