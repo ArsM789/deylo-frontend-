@@ -38,7 +38,7 @@ function schedule(date:string):R {
   return {date,day_type:'school',notice:'В расписании на сегодня две замены.',lessons:changed.map((subject,i)=>({id:720+i,lesson_date:date,weekday,lesson_number:i+1,subject,original_subject:i===0?'География':i===3?'История':null,status:i===0||i===3?'changed':'normal',starts_at:times[i][0],ends_at:times[i][1],room:String(12+i)}))}
  }
  const count=date==='2026-12-28'?6:5
- const items=subjects.slice(0,count).map((subject,i)=>({id:750+i,lesson_date:date,weekday,lesson_number:i+1,subject,starts_at:times[i][0],ends_at:times[i][1],room:String(12+i)}))
+ const items: Array<{id:number;lesson_date:string;weekday:number;lesson_number:number;subject:string;starts_at:string;ends_at:string;room:string;status?:string}> = subjects.slice(0,count).map((subject,i)=>({id:750+i,lesson_date:date,weekday,lesson_number:i+1,subject,starts_at:times[i][0],ends_at:times[i][1],room:String(12+i)}))
  if(date==='2027-01-12') items[3]={...items[3],status:'cancelled'}
  return {date,day_type:'school',notice:date==='2026-12-28'?'Обычное расписание на понедельник.':null,lessons:items}
 }
