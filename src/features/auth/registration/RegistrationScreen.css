@@ -337,3 +337,12 @@
   .registration-school-fields { gap: 10px; }
   .registration-school-select__value { min-height: 54px; }
 }
+
+
+/* Keep registration content clear of Telegram's fullscreen chrome. */
+.welcome-hero {
+  padding-top: calc(clamp(20px, 4.5svh, 46px) + max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px), var(--tg-fullscreen-top-fallback, 0px)));
+}
+.registration-layout {
+  padding-top: max(18px, env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px), var(--tg-fullscreen-top-fallback, 0px));
+}
