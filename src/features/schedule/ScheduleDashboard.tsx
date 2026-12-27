@@ -51,7 +51,7 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
       <div className="schedule-lesson__meta">
         <span className="schedule-lesson__order">{lesson.order} урок</span>
         {lesson.status === 'changed' && <span className="schedule-status">Замена</span>}
-        {lesson.status === 'cancelled' && <span className="schedule-status">Отменён</span>}
+        {lesson.status === 'cancelled' && <span className="schedule-status">Отменён</span>}{lesson.assessment && <span className="schedule-status">{lesson.assessment}</span>}
       </div>
       <h3>{lesson.status === 'changed' && lesson.originalSubject && <span className="schedule-lesson__original">{lesson.originalSubject}</span>}{lesson.subject}</h3>
       {lesson.homework && <div className="schedule-homework"><span className="schedule-homework__label"><Icon name="book"/> Домашнее задание</span><p>{lesson.homework}</p></div>}
