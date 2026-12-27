@@ -28,6 +28,8 @@ function schedule(date:string):R {
  const weekday=new Date(date+'T12:00:00').getDay()
  if(date==='2026-12-31') return {date,day_type:'free-form',lessons:[],notice:'Занятия проходят в свободном формате. Домашние задания и личные задачи остаются доступны.'}
  if(date==='2027-01-01') return {date,day_type:'holiday',lessons:[],notice:'Новогодний праздничный день. Уроков нет.'}
+ if(date>='2027-01-04'&&date<='2027-01-10') return {date,day_type:'quarter-break',lessons:[],notice:'Зимние каникулы. Уроков по расписанию нет.'}
+ if(date==='2027-01-13') return {date,day_type:'school',lessons:[],notice:'Расписание на этот день ещё не опубликовано.'}
  if(weekday===0||weekday===6) return {date,day_type:'weekend',lessons:[],notice:'Сегодня выходной. Уроков по расписанию нет.'}
  if(date==='2026-12-29') return {date,day_type:'school',notice:'Сегодня контрольная работа по физике. Повтори основные формулы.',lessons:subjects.slice(0,5).map((subject,i)=>({id:700+i,lesson_date:date,weekday,lesson_number:i+1,subject,starts_at:times[i][0],ends_at:times[i][1],room:String(12+i),assessment_type:i===2?'Контрольная работа':null}))}
  if(date==='2026-12-30') {
@@ -35,7 +37,9 @@ function schedule(date:string):R {
   return {date,day_type:'school',notice:'В расписании на сегодня две замены.',lessons:changed.map((subject,i)=>({id:720+i,lesson_date:date,weekday,lesson_number:i+1,subject,original_subject:i===0?'География':i===3?'История':null,status:i===0||i===3?'changed':'normal',starts_at:times[i][0],ends_at:times[i][1],room:String(12+i)}))}
  }
  const count=date==='2026-12-28'?6:5
- return {date,day_type:'school',notice:date==='2026-12-28'?'Обычное расписание на понедельник.':null,lessons:subjects.slice(0,count).map((subject,i)=>({id:750+i,lesson_date:date,weekday,lesson_number:i+1,subject,starts_at:times[i][0],ends_at:times[i][1],room:String(12+i)}))}
+ const items=subjects.slice(0,count).map((subject,i)=>({id:750+i,lesson_date:date,weekday,lesson_number:i+1,subject,starts_at:times[i][0],ends_at:times[i][1],room:String(12+i)}))
+ if(date==='2027-01-12') items[3]={...items[3],status:'cancelled'}
+ return {date,day_type:'school',notice:date==='2026-12-28'?'Обычное расписание на понедельник.':null,lessons:items}
 }
 const page=(items:unknown[])=>({items,limit:100,offset:0})
 export async function mockApiRequest<T>(path:string,options:RequestInit={}):Promise<T> {
@@ -49,7 +53,7 @@ export async function mockApiRequest<T>(path:string,options:RequestInit={}):Prom
  if(path==='/api/v1/schools') return [school] as T
  if(path==='/api/v1/schools/1/classes') return classes as T
  if(path==='/api/v1/registration/status') return {registered,profile:registered?{school_id:1,school_name:school.name,class_id:12,class_name:'9Д',grade:9,letter:'Д',academic_year_id:2026,academic_year_name:'2026/2027'}:null} as T
- if(path==='/api/v1/registration'&&method==='POST'){registered=true;return {registered:true,profile:{school_id:1,school_name:school.name,class_id:Number(body.class_id),class_name:'9Д',grade:9,letter:'Д',academic_year_id:2026,academic_year_name:'2026/2027'}} as T}
+ if(path==='/api/v1/registration'&&method==='POST'){registered=true;const selected=classes.find(x=>x.id===Number(body.class_id))??classes[0];return {registered:true,profile:{school_id:1,school_name:school.name,class_id:selected.id,class_name:selected.name,grade:selected.grade,letter:selected.letter,academic_year_id:selected.academic_year_id,academic_year_name:selected.academic_year_name}} as T}
  if(path.startsWith('/api/v1/schedule?date=')) return schedule(decodeURIComponent(path.split('date=')[1])) as T
  if(path==='/api/v1/homework?limit=100&offset=0') return page(hw.map(x=>({...x,status:homeworkState[x.id]??x.status}))) as T
  const hm=path.match(/^\/api\/v1\/homework\/(\d+)\/status$/u)
@@ -62,6 +66,8 @@ export async function mockApiRequest<T>(path:string,options:RequestInit={}):Prom
  {entity_type:'profile',provider:'local-demo',status:'success',is_loading:false,retryable:false,last_synced_at:stamp,last_error:null,updated_at:stamp},
  {entity_type:'schedule',provider:'local-demo',status:'success',is_loading:false,retryable:true,last_synced_at:stamp,last_error:null,updated_at:stamp},
  {entity_type:'homework',provider:'local-demo',status:'running',is_loading:true,retryable:true,last_synced_at:null,last_error:null,updated_at:stamp},
- {entity_type:'grades',provider:'local-demo',status:'error',is_loading:false,retryable:true,last_synced_at:'2026-12-26T08:30:00+03:00',last_error:'Демо: источник оценок временно недоступен. Показаны последние сохранённые данные.',updated_at:stamp}]} as T
+ {entity_type:'grades',provider:'local-demo',status:'error',is_loading:false,retryable:true,last_synced_at:'2026-12-26T08:30:00+03:00',last_error:'Демо: источник оценок временно недоступен. Показаны последние сохранённые данные.',updated_at:stamp},
+ {entity_type:'events',provider:null,status:'unavailable',is_loading:false,retryable:false,last_synced_at:null,last_error:'Источник школьных событий не подключён в демо.',updated_at:stamp},
+ {entity_type:'weather',provider:null,status:'idle',is_loading:false,retryable:true,last_synced_at:null,last_error:null,updated_at:stamp}]} as T
  throw new Error('Локальная заглушка не знает маршрут: '+method+' '+path)
 }
