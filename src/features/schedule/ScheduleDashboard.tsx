@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getDaySchedule } from './schedule-api'
+import { deyloApi, type GradeItem, type HomeworkItem, type SyncItem } from '../../shared/api/client'
 import type { DaySchedule, Lesson, StudentProfile, StudentTask } from './schedule-types'
 import { triggerLightImpact, triggerSelectionChanged } from '../../shared/telegram/haptics'
 import './ScheduleDashboard.css'
@@ -77,6 +78,12 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
   const [refreshNotice, setRefreshNotice] = useState('')
   const [visibleWeekIndex, setVisibleWeekIndex] = useState(52)
   const [tasks, setTasks] = useState<StudentTask[]>([])
+  const [homework, setHomework] = useState<HomeworkItem[]>([])
+  const [homeworkState, setHomeworkState] = useState<LoadState>('loading')
+  const [grades, setGrades] = useState<GradeItem[]>([])
+  const [syncItems, setSyncItems] = useState<SyncItem[]>([])
+  const [profileState, setProfileState] = useState<LoadState>('loading')
+  const [taskError, setTaskError] = useState('')
   const weekScroller = useRef<HTMLDivElement>(null)
   const weekRefs = useRef(new Map<number, HTMLDivElement>())
   const requestId = useRef(0)
@@ -170,10 +177,49 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
 
   useEffect(() => () => { if (weekScrollTimer.current !== null) window.clearTimeout(weekScrollTimer.current) }, [])
 
-  const toggleTask = useCallback((id: string) => {
+  const toggleTask = useCallback(async (id: string) => {
     triggerLightImpact()
-    setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task))
-  }, [])
+    const previous = tasks.find((task) => task.id === id)
+    if (!previous) return
+    const nextCompleted = !previous.completed
+    setTaskError('')
+    setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: nextCompleted } : task))
+    try {
+      await deyloApi.updateTask(Number(id), nextCompleted ? 'completed' : 'pending')
+    } catch (error) {
+      setTasks((current) => current.map((task) => task.id === id ? previous : task))
+      setTaskError(error instanceof Error ? error.message : 'Не удалось сохранить задачу.')
+    }
+  }, [tasks])
+
+  useEffect(() => {
+    if (activeTab !== 'homework') return
+    const controller = new AbortController()
+    setHomeworkState('loading')
+    deyloApi.homework(controller.signal).then((result) => {
+      setHomework(result.items)
+      setHomeworkState('ready')
+    }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      setHomeworkState('error')
+    })
+    return () => controller.abort()
+  }, [activeTab, reloadToken])
+
+  useEffect(() => {
+    if (activeTab !== 'profile') return
+    const controller = new AbortController()
+    setProfileState('loading')
+    Promise.all([deyloApi.grades(controller.signal), deyloApi.syncStatus(controller.signal)]).then(([gradePage, sync]) => {
+      setGrades(gradePage.items)
+      setSyncItems(sync.items)
+      setProfileState('ready')
+    }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      setProfileState('error')
+    })
+    return () => controller.abort()
+  }, [activeTab, reloadToken])
 
   const name = `${profile.firstName} ${profile.lastName}`.trim()
   const isToday = selectedKey === dateKey(today)
@@ -208,6 +254,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
       {activeTab === 'schedule' ? <>
         <div className="schedule-heading"><h2>{isToday ? 'Расписание на сегодня' : 'Расписание'}</h2></div>
         {refreshNotice && <p className="schedule-toast" role="status">{refreshNotice}</p>}
+        {taskError && <p className="schedule-notice" role="alert">{taskError}</p>}
         {loadState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем расписание…</p></div>}
         {loadState === 'error' && <div className="schedule-state"><div className="schedule-state__icon">!</div><h3>Не удалось загрузить данные</h3><p>Проверь соединение и попробуй ещё раз.</p><button type="button" onClick={() => { setLoadState('loading'); setReloadToken((value) => value + 1) }}>Повторить</button></div>}
         {loadState === 'ready' && schedule && <>
@@ -218,7 +265,7 @@ export function ScheduleDashboard({ profile, avatarUrl }: { profile: StudentProf
             {!tasks.length && !schedule.lessons.length && <div className="schedule-state"><h3>Пока здесь пусто</h3><p>Когда появятся уроки и задачи, они будут отображаться здесь.</p></div>}
           </>}
         </>}
-      </> : activeTab === 'homework' ? <div className="dashboard-placeholder"><div className="dashboard-placeholder__icon"><Icon name="book"/></div><h2>Домашние задания</h2><p>Здесь соберём задания по всем предметам, сроки и отметки о выполнении.</p><span>Скоро в Deylo</span></div> : <div className="dashboard-placeholder"><div className="dashboard-placeholder__icon"><Icon name="user"/></div><h2>Профиль</h2><p>{name}</p><span>{profile.city} · {profile.schoolName} · {profile.className}</span></div>}
+      </> : activeTab === 'homework' ? <section className="dashboard-homework"><div className="schedule-heading"><h2>Домашние задания</h2></div>{homeworkState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем задания…</p></div>}{homeworkState === 'error' && <div className="schedule-state"><h3>Не удалось загрузить задания</h3><button type="button" onClick={() => setReloadToken((value) => value + 1)}>Повторить</button></div>}{homeworkState === 'ready' && (homework.length ? homework.map((item) => <article className="schedule-lesson" key={item.id}><div className="schedule-lesson__meta"><span className="schedule-lesson__order">{item.subject}</span><span className="schedule-status">{item.status === 'completed' ? 'Выполнено' : 'К выполнению'}</span></div><p>{item.description}</p>{item.due_date && <time>До {new Date(item.due_date + 'T00:00:00').toLocaleDateString('ru-RU')}</time>}<button type="button" onClick={async () => { const status = item.status === 'completed' ? 'pending' : 'completed'; try { const updated = await deyloApi.setHomeworkStatus(item.id, status); setHomework((current) => current.map((entry) => entry.id === item.id ? updated : entry)) } catch { setTaskError('Не удалось обновить статус домашнего задания.') } }}>{item.status === 'completed' ? 'Вернуть в активные' : 'Отметить выполненным'}</button></article>) : <div className="schedule-state"><h3>Домашних заданий пока нет</h3></div>)}</section> : <section className="dashboard-profile"><div className="schedule-heading"><h2>Профиль</h2></div><div className="schedule-lesson"><strong>{name}</strong><p>{profile.city} · {profile.schoolName} · {profile.className}</p></div>{profileState === 'loading' && <div className="schedule-state"><span className="schedule-spinner"/><p>Загружаем профиль…</p></div>}{profileState === 'error' && <div className="schedule-state"><p>Не удалось загрузить оценки и статус синхронизации.</p><button type="button" onClick={() => setReloadToken((value) => value + 1)}>Повторить</button></div>}{profileState === 'ready' && <><div className="schedule-section-heading"><h2>Последние оценки</h2></div>{grades.length ? grades.map((grade) => <article className="schedule-lesson" key={grade.id}><div className="schedule-lesson__meta"><span className="schedule-lesson__order">{grade.subject}</span><strong>{grade.value}</strong></div><p>{grade.assessment_type || 'Оценка'} · {new Date(grade.grade_date + 'T00:00:00').toLocaleDateString('ru-RU')}</p></article>) : <p className="schedule-notice">Оценок пока нет.</p>}<div className="schedule-section-heading"><h2>Синхронизация данных</h2></div>{syncItems.map((item) => <div className="schedule-lesson" key={item.entity_type}><div className="schedule-lesson__meta"><span className="schedule-lesson__order">{({ profile: 'Профиль', schedule: 'Расписание', homework: 'Домашние задания', grades: 'Оценки' } as Record<string, string>)[item.entity_type] ?? item.entity_type}</span><span className="schedule-status">{item.status === 'success' ? 'Готово' : item.status === 'running' ? 'Обновляется' : item.status === 'error' ? 'Ошибка' : 'Нет данных'}</span></div>{item.last_synced_at && <p>Обновлено: {new Date(item.last_synced_at).toLocaleString('ru-RU')}</p>}{item.last_error && <p role="alert">{item.last_error}</p>}</div>)}</>}</section>}
     </section>
 
     <nav className="dashboard-tabbar" aria-label="Основная навигация">

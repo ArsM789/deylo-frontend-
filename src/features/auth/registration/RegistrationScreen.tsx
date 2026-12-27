@@ -8,7 +8,8 @@ import { GlassCard } from '../../../components/liquid-glass/glass-card'
 import { GlassSlideToConfirm } from '../../../components/liquid-glass/glass-slide-to-confirm'
 import { sweepFrom, sweepPage } from '../../../components/liquid-glass/glass-sweep'
 import { ScheduleDashboard } from '../../schedule/ScheduleDashboard'
-import { getDemoProfile } from '../../schedule/schedule-api'
+import { createStudentProfile } from '../../schedule/schedule-api'
+import { deyloApi, getTelegramInitData, setAccessToken, type School, type SchoolClass } from '../../../shared/api/client'
 import './RegistrationScreen.css'
 import '../../../components/liquid-glass/glass-slide-to-confirm.css'
 
@@ -31,7 +32,6 @@ const INITIAL_DRAFT: RegistrationDraft = {
 }
 
 const STEPS: RegistrationStep[] = ['school', 'student', 'class', 'review', 'consent']
-const CLASS_LETTERS = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З']
 
 function Brand({ className = '' }: { className?: string }) {
   return <div className={`registration-brand ${className}`}><span>Deylo</span><span className="beta-badge">BETA</span></div>
@@ -43,6 +43,9 @@ export function RegistrationScreen() {
   const [draft, setDraft] = useState<RegistrationDraft>(INITIAL_DRAFT)
   const [nameTouched, setNameTouched] = useState({ firstName: false, lastName: false })
   const [isLoading, setIsLoading] = useState(false)
+  const [apiError, setApiError] = useState('')
+  const [availableClasses, setAvailableClasses] = useState<SchoolClass[]>([])
+  const [selectedSchool, setSelectedSchool] = useState<School | null>(null)
   const transitionTimer = useRef<number | null>(null)
   const completionStarted = useRef(false)
 
@@ -71,10 +74,38 @@ export function RegistrationScreen() {
     }, 500)
   }
 
-  const start = () => {
+  const start = async () => {
     if (isLoading) return
     triggerLightImpact()
-    advance('school')
+    setIsLoading(true)
+    setApiError('')
+    try {
+      const initData = getTelegramInitData()
+      if (!initData) throw new Error('Открой Deylo из Telegram, чтобы войти в свой профиль.')
+      const auth = await deyloApi.authenticate(initData)
+      setAccessToken(auth.access_token)
+      const [registration, schools] = await Promise.all([
+        deyloApi.registrationStatus(),
+        deyloApi.schools(),
+      ])
+      const school = schools.find((item) => item.city === 'Казань' && /12/.test(item.name))
+        ?? schools.find((item) => item.city === 'Казань')
+      if (registration.registered && registration.profile) {
+        const parts = (identity.displayName || auth.user.display_name || 'Ученик').trim().split(/\s+/u)
+        setDraft((current) => ({ ...current, firstName: parts[0] || 'Ученик', lastName: parts.slice(1).join(' '), classNumber: registration.profile!.grade, classLetter: registration.profile!.letter }))
+        setStep('done')
+        return
+      }
+      if (!school) throw new Error('В API пока нет доступной школы в Казани. Проверь демо-данные на сервере.')
+      setSelectedSchool(school)
+      const classes = await deyloApi.classes(school.id)
+      setAvailableClasses(classes)
+      advance('school')
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'Не удалось подключиться к Deylo API.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const goBack = () => {
@@ -111,7 +142,22 @@ export function RegistrationScreen() {
     if (completionStarted.current) return
     completionStarted.current = true
 
-    const work = new Promise<void>((resolve) => window.setTimeout(resolve, 500))
+    const selectedClass = availableClasses.find((item) => item.grade === draft.classNumber && item.letter === draft.classLetter)
+    if (!selectedSchool || !selectedClass) {
+      completionStarted.current = false
+      setApiError('Выбранного класса пока нет в базе Deylo. Обнови данные школы.')
+      throw new Error('Класс не найден в API')
+    }
+    setApiError('')
+    const work = deyloApi.saveRegistration({
+      school_id: selectedSchool.id,
+      class_id: selectedClass.id,
+      academic_year_id: selectedClass.academic_year_id,
+    }).then(() => new Promise<void>((resolve) => window.setTimeout(resolve, 350))).catch((error: unknown) => {
+      completionStarted.current = false
+      setApiError(error instanceof Error ? error.message : 'Не удалось сохранить регистрацию.')
+      throw error
+    })
     const slider = document.querySelector('.registration-slide-wrap [role="slider"]')
     const change = () => {
       flushSync(() => {
@@ -164,6 +210,7 @@ export function RegistrationScreen() {
                 )}
               </h2>
               <p className="welcome-subtitle">твой утренний помощник</p>
+              {apiError && <p className="registration-error" role="alert">{apiError}</p>}
               <div className="welcome-actions">
                 <button className="welcome-button welcome-button--primary" type="button" onClick={start} disabled={isLoading}>
                   {isLoading ? <><span className="button-spinner" aria-hidden="true" />Подготавливаем…</> : <>Начать <span aria-hidden="true">→</span></>}
@@ -193,6 +240,7 @@ export function RegistrationScreen() {
           </div>
 
           <div className="registration-step" key={step}>
+            {apiError && <p className="registration-error" role="alert">{apiError}</p>}
             <p className="registration-eyebrow">НАСТРОИМ DEYLO ПОД ТЕБЯ</p>
             {step === 'school' && (
               <>
@@ -202,17 +250,17 @@ export function RegistrationScreen() {
                   <div className="registration-school-select">
                     <span className="registration-school-select__label">Город</span>
                     <div className="registration-school-select__value" aria-disabled="true">
-                      <span>Казань</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
+                      <span>{selectedSchool?.city ?? 'Казань'}</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
                     </div>
                   </div>
                   <div className="registration-school-select">
                     <span className="registration-school-select__label">Школа</span>
                     <div className="registration-school-select__value" aria-disabled="true">
-                      <span>Школа № 12</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
+                      <span>{selectedSchool?.name.replace(/^DEMO\s*[—-]\s*/u, '') ?? 'Школа № 12'}</span><span className="registration-school-select__chevron" aria-hidden="true">⌄</span>
                     </div>
                   </div>
                 </div>
-                <p className="registration-beta-note">Пока доступна только школа № 12 в Казани.</p>
+                <p className="registration-beta-note">Данные школы загружены из Deylo API.</p>
                 <button className="registration-button registration-button--primary" type="button" onClick={() => continueStep()} disabled={isLoading}>
                   {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
                 </button>
@@ -248,13 +296,13 @@ export function RegistrationScreen() {
                 <p className="registration-description">Выбери номер класса и его букву.</p>
                 <span className="registration-field-label">Класс</span>
                 <div className="class-grid" role="group" aria-label="Выбери класс">
-                  {Array.from({ length: 11 }, (_, index) => index + 1).map((classNumber) => (
+                  {[...new Set(availableClasses.map((item) => item.grade))].sort((a, b) => a - b).map((classNumber) => (
                     <button className={`class-option${draft.classNumber === classNumber ? ' is-selected' : ''}`} key={classNumber} type="button" aria-pressed={draft.classNumber === classNumber} onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classNumber })) }}>{classNumber}</button>
                   ))}
                 </div>
                 <span className="registration-field-label registration-field-label--letter">Буква класса</span>
                 <div className="letter-grid" role="group" aria-label="Выбери букву класса">
-                  {CLASS_LETTERS.map((letter) => <button className={`letter-option${draft.classLetter === letter ? ' is-selected' : ''}`} key={letter} type="button" aria-pressed={draft.classLetter === letter} onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classLetter: letter })) }}>{letter}</button>)}
+                  {[...new Set(availableClasses.filter((item) => item.grade === draft.classNumber).map((item) => item.letter))].sort().map((letter) => <button className={`letter-option${draft.classLetter === letter ? ' is-selected' : ''}`} key={letter} type="button" aria-pressed={draft.classLetter === letter} onClick={() => { triggerSelectionChanged(); setDraft((current) => ({ ...current, classLetter: letter })) }}>{letter}</button>)}
                 </div>
                 <button className="registration-button registration-button--primary" type="button" disabled={!canContinue || isLoading} onClick={() => continueStep()}>
                   {isLoading ? <><span className="button-spinner" aria-hidden="true" />Загружаем…</> : <>Продолжить <span aria-hidden="true">→</span></>}
@@ -286,7 +334,7 @@ export function RegistrationScreen() {
                   <input type="checkbox" checked={draft.consent} onChange={(event) => { triggerSelectionChanged(); setDraft((current) => ({ ...current, consent: event.target.checked })) }} />
                   <span>Я подтверждаю, что указанные данные верны и могут использоваться для настройки моего профиля.</span>
                 </label>
-                <p className="registration-hint">Пока это демонстрационный этап: данные ещё не отправляются на сервер и не сохраняются в профиле.</p>
+                <p className="registration-hint">После подтверждения школа и класс сохранятся в твоём профиле Deylo.</p>
                 <div className="registration-slide-wrap">
                   <GlassSlideToConfirm
                     disabled={!draft.consent}
