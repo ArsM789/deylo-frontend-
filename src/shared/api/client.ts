@@ -6,14 +6,16 @@ const REQUEST_TIMEOUT_MS = 12_000
 const MAX_GET_ATTEMPTS = 3
 
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly requestId?: string,
-    readonly details?: unknown,
-  ) {
+  readonly status: number
+  readonly requestId?: string
+  readonly details?: unknown
+
+  constructor(message: string, status: number, requestId?: string, details?: unknown) {
     super(message)
     this.name = 'ApiError'
+    this.status = status
+    this.requestId = requestId
+    this.details = details
   }
 }
 
