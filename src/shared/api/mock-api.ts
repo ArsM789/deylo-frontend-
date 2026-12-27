@@ -1,6 +1,7 @@
 type R = Record<string, unknown>
 const stamp = '2026-12-27T10:00:00+03:00'
 let registered = false
+let registeredClassId = 12
 const taskState: Record<number, string> = {501:'pending',502:'completed',503:'pending'}
 const homeworkState: Record<number, string> = {401:'pending',402:'pending',403:'completed',404:'pending'}
 const school = {id:1,name:'Школа № 12',city:'Казань'}
@@ -52,8 +53,8 @@ export async function mockApiRequest<T>(path:string,options:RequestInit={}):Prom
  if(path==='/api/v1/auth/logout') return {success:true} as T
  if(path==='/api/v1/schools') return [school] as T
  if(path==='/api/v1/schools/1/classes') return classes as T
- if(path==='/api/v1/registration/status') return {registered,profile:registered?{school_id:1,school_name:school.name,class_id:12,class_name:'9Д',grade:9,letter:'Д',academic_year_id:2026,academic_year_name:'2026/2027'}:null} as T
- if(path==='/api/v1/registration'&&method==='POST'){registered=true;const selected=classes.find(x=>x.id===Number(body.class_id))??classes[0];return {registered:true,profile:{school_id:1,school_name:school.name,class_id:selected.id,class_name:selected.name,grade:selected.grade,letter:selected.letter,academic_year_id:selected.academic_year_id,academic_year_name:selected.academic_year_name}} as T}
+ if(path==='/api/v1/registration/status'){const selected=classes.find(x=>x.id===registeredClassId)??classes[0];return {registered,profile:registered?{school_id:1,school_name:school.name,class_id:selected.id,class_name:selected.name,grade:selected.grade,letter:selected.letter,academic_year_id:selected.academic_year_id,academic_year_name:selected.academic_year_name}:null} as T}
+ if(path==='/api/v1/registration'&&method==='POST'){registered=true;const selected=classes.find(x=>x.id===Number(body.class_id))??classes[0];registeredClassId=selected.id;return {registered:true,profile:{school_id:1,school_name:school.name,class_id:selected.id,class_name:selected.name,grade:selected.grade,letter:selected.letter,academic_year_id:selected.academic_year_id,academic_year_name:selected.academic_year_name}} as T}
  if(path.startsWith('/api/v1/schedule?date=')) return schedule(decodeURIComponent(path.split('date=')[1])) as T
  if(path==='/api/v1/homework?limit=100&offset=0') return page(hw.map(x=>({...x,status:homeworkState[x.id]??x.status}))) as T
  const hm=path.match(/^\/api\/v1\/homework\/(\d+)\/status$/u)
