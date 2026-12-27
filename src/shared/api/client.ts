@@ -57,7 +57,7 @@ export function getApiBaseUrl(): string {
   return API_BASE_URL
 }
 
-function delay(ms: number, signal?: AbortSignal): Promise<void> {
+function delay(ms: number, signal?: AbortSignal | null): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new DOMException('Request aborted', 'AbortError'))
