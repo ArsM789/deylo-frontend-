@@ -13,7 +13,9 @@ function mapLesson(item: Awaited<ReturnType<typeof deyloApi.schedule>>['lessons'
     startsAt: item.starts_at ?? '',
     endsAt: item.ends_at ?? '',
     room: item.room ?? undefined,
-    status: 'normal',
+    originalSubject: item.original_subject ?? undefined,
+    status: item.status === 'changed' || item.status === 'cancelled' ? item.status : 'normal',
+    assessment: item.assessment_type ?? undefined,
   }
 }
 
@@ -54,16 +56,16 @@ export async function getDaySchedule(
     const tasks = taskPage.items
       .filter((task) => task.status !== 'cancelled' && (!task.due_date || task.due_date === key))
       .map(mapTask)
-    const weekday = date.getDay()
     const data: DaySchedule = {
       date: key,
       lessons,
       tasks,
-      dayType: 'school',
+      dayType: day.day_type ?? 'school',
       quarter: Math.floor(date.getMonth() / 3) + 1,
-      academicYear: '',
+      academicYear: '2026/2027',
+      notice: day.notice ?? undefined,
     }
-    if (weekday === 0 || weekday === 6) data.dayType = 'weekend'
+    if ((date.getDay() === 0 || date.getDay() === 6) && data.dayType === 'school') data.dayType = 'weekend'
     return lessons.length || tasks.length
       ? { status: 'success', data }
       : { status: 'empty', data }
