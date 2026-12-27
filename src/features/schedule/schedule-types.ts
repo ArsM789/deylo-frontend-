@@ -16,6 +16,7 @@ export interface Lesson {
   room?: string
   homework?: string
   status?: 'normal' | 'changed' | 'cancelled'
+  assessment?: string
 }
 
 export interface StudentTask {
