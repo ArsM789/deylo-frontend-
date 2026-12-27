@@ -5,6 +5,8 @@ let configuredApiBaseUrl = ENV_API_BASE_URL
 const REQUEST_TIMEOUT_MS = 12_000
 const MAX_GET_ATTEMPTS = 3
 
+export function isMockMode(): boolean { return !configuredApiBaseUrl }
+
 export class ApiError extends Error {
   readonly status: number
   readonly requestId?: string
@@ -76,6 +78,10 @@ async function request<T>(
   options: RequestInit = {},
   retryableGet = false,
 ): Promise<T> {
+  if (isMockMode()) {
+    const { mockApiRequest } = await import('./mock-api')
+    return mockApiRequest<T>(path, options)
+  }
   const baseUrl = getApiBaseUrl()
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
@@ -168,8 +174,11 @@ export interface ApiLesson {
   starts_at: string | null
   ends_at: string | null
   room: string | null
+  original_subject?: string | null
+  status?: 'normal' | 'changed' | 'cancelled'
+  assessment_type?: string | null
 }
-export interface ScheduleDay { date: string; lessons: ApiLesson[] }
+export interface ScheduleDay { date: string; lessons: ApiLesson[]; day_type?: 'school' | 'weekend' | 'holiday' | 'quarter-break' | 'free-form'; notice?: string | null }
 export interface HomeworkItem {
   id: number
   subject: string
